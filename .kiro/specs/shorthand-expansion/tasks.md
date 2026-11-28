@@ -261,11 +261,11 @@ Conventions for every task:
     - Add to `expansion_screen_test.dart` (create the mocks file if not present): choose by click and by number key, one speech call each, Sentence unchanged; Enter speaks the typed text while candidates are shown; speech failure shows the candidate in the Fallback_View; a reply arriving makes no speech call; locally invalid candidates dropped; Candidate_Button size, font and semantic label, wrapping at 320 px; Failure_Message for timeout, non-200 and an empty list, staying until the Sentence changes or Expand is pressed again; the three Tokens_Message texts with Expand disabled
     - _Requirements: REQ-CHOICE-1 to REQ-CHOICE-6, REQ-FAIL-1 to REQ-FAIL-3, REQ-TOKENS-2, REQ-TOKENS-3, REQ-APPTEST-3_
 
-- [ ] 13. Measure expansion latency in `eval/`
+- [x] 13. Measure expansion latency in `eval/`
   - [x] 13.1 Write the latency script
     - Create the `eval/` folder and `eval/expansion_latency.js`: a browser-console snippet for the hosted page that sends the six spike-3 Token_Lists in turn, 24 requests, one every 3.5 s, timing `performance.now()` from send to parsed reply; it prints durations and statuses only, never candidate text
     - _Requirements: REQ-LATENCY-1, REQ-STEER-2_
-  - [ ] 13.2 Run the manual latency measurement and record it
+  - [x] 13.2 Run the manual latency measurement and record it
     - Run the snippet on the hosted site over broadband; write `eval/expansion_latency.md` with the method, every raw duration in ms, the statuses and the median plus one frame (about 17 ms, design L5); the median must be under 3,000 ms. Ask the user if the median is over budget
     - _Requirements: REQ-LATENCY-1_
 
