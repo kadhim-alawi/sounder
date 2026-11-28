@@ -51,4 +51,8 @@
 2026-11-25 Spike 3: Gemma 4 and GLM-4.7 Flash looped in reasoning (no answer). Llama 3.3 70B and Llama 4 Scout both returned "I want some water please" for I W S W P, 4/4 valid. Playground displays each word twice.
 
 2026-11-27: shorthand-expansion Part A checkpoint (REQ-CHECKPOINT-1) passed. Worker 194, engine 278 and app 94 tests pass. Commit fad32c8 deployed by Actions run 46053849649 (success). Hosted GET / and /no-such-page both return the app with 200. One POST /expand for I W S W P returned 200 with 2 candidates, both valid. Details in shorthand-expansion-checkpoint.md.
+
 2026-11-28: shorthand-expansion task 13.2, latency measurement run by the user in Firefox 159.0 on the hosted site (24 POST /expand, six spike-3 Token_Lists, 3.5 s apart). REQ-LATENCY-1 NOT MET: median of 200 replies + one frame 3,881 ms (budget under 3,000 ms); all 24 requests + one frame 4,246 ms. Statuses 20 × 200, 4 × 503 at about the 5 s server model timeout. Latency rose during the run: first 6 median 2,250.5 ms, last 6 median 4,740.5 ms. Recorded as a failed measurement by the user's decision; task stays open. Details in eval/expansion_latency.md.
+
+2026-11-28 Checkpoint B: I W S W P expanded on the live site (https://sounder.kadhim-alawi.workers.dev) to "I want some water please" as the first candidate.
+2026-11-28 Latency: run 1 (about 18:00 Asia/Riyadh, Firefox 159) median 3,881 ms, 4 of 24 returned 503; run 2 (about 23:40, Chrome 158) median 2,744 ms, 0 failures. Details in eval/expansion_latency.md.
