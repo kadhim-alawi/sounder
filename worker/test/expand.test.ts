@@ -28,6 +28,8 @@ interface Harness {
   deps: ExpandDeps;
   limiter: MockRateLimiter;
   model: MockModelCaller;
+  /** Backup_Model mock; fails by default so existing results are unchanged (REQ-BACKUP-13, REQ-BACKUP-17). */
+  backup: MockModelCaller;
   logs: ExpandLogEntry[];
 }
 
@@ -35,15 +37,18 @@ interface Harness {
 function harness(reply: unknown = modelReply([CANDIDATE_A, CANDIDATE_B])): Harness {
   const limiter = new MockRateLimiter(20);
   const model = new MockModelCaller({ kind: "resolve", reply });
+  const backup = new MockModelCaller({ kind: "reject" });
   const logs: ExpandLogEntry[] = [];
   let clock = 1000;
   return {
     limiter,
     model,
+    backup,
     logs,
     deps: {
       rateLimiter: limiter,
       modelCaller: model.caller,
+      backupModelCaller: backup.caller,
       now: () => clock++,
       log: (entry) => logs.push(entry),
     },

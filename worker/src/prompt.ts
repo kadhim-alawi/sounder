@@ -4,8 +4,17 @@
  * Adapted from spike 3. Pure: no I/O, clock or logging (REQ-LOG-3).
  */
 
-/** Workers AI model used for expansion (REQ-EXPAND-8, C2). */
+/**
+ * The Primary_Model, called first for every expansion (REQ-BACKUP-1,
+ * REQ-EXPAND-8, C2).
+ */
 export const MODEL_ID = "@cf/meta/llama-4-scout-17b-16e-instruct";
+
+/**
+ * The Backup_Model, called with the same messages and settings when the
+ * Primary_Model is slow, fails or gives no valid Candidates (REQ-BACKUP-2).
+ */
+export const BACKUP_MODEL_ID = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 
 /** Sampling temperature sent with every Model call (REQ-EXPAND-8). */
 export const TEMPERATURE = 0.2;

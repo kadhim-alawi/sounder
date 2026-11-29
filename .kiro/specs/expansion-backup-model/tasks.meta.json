@@ -1,0 +1,201 @@
+{
+  "pbtResults": {
+    "1. Write the bug condition exploration test": {
+      "status": "passed",
+      "lastRunTimestamp": 1795937874050
+    },
+    "2. Write the preservation property test (BEFORE implementing the fix)": {
+      "status": "passed",
+      "lastRunTimestamp": 1795937875549
+    },
+    "3.8 Write Property 3, the full-schedule race oracle": {
+      "status": "passed",
+      "lastRunTimestamp": 1795938086578
+    },
+    "3.9 Verify the bug condition exploration test now passes": {
+      "status": "passed",
+      "lastRunTimestamp": 1795938173730
+    },
+    "3.10 Verify the preservation test still passes": {
+      "status": "passed",
+      "lastRunTimestamp": 1795938231071
+    }
+  },
+  "executionHistory": {
+    "1. Write the bug condition exploration test": [
+      {
+        "executionId": "6d7d8e54-351a-4d2d-84db-39a8cb8fb47d",
+        "chatSessionId": "sess_d69e58fc-a25c-4183-855a-49ea5c00e402",
+        "timestamp": 1795934160890
+      },
+      {
+        "executionId": "6d7d8e54-351a-4d2d-84db-39a8cb8fb47d",
+        "chatSessionId": "sess_d69e58fc-a25c-4183-855a-49ea5c00e402",
+        "timestamp": 1795934673818
+      }
+    ],
+    "2. Write the preservation property test (BEFORE implementing the fix)": [
+      {
+        "executionId": "e14befe2-45ce-4b51-a8b1-d7706b783b5e",
+        "chatSessionId": "sess_a3650f1b-3c60-43da-a079-e5c2172007d4",
+        "timestamp": 1795934805049
+      },
+      {
+        "executionId": "e14befe2-45ce-4b51-a8b1-d7706b783b5e",
+        "chatSessionId": "sess_a3650f1b-3c60-43da-a079-e5c2172007d4",
+        "timestamp": 1795935000625
+      }
+    ],
+    "3.1 Add the Backup_Model id and the model parameter": [
+      {
+        "executionId": "24f190f2-42ff-4085-8228-6d936aaf66f0",
+        "chatSessionId": "sess_81fcada3-bc06-436d-a888-aeec7be09dca",
+        "timestamp": 1795935581714
+      },
+      {
+        "executionId": "24f190f2-42ff-4085-8228-6d936aaf66f0",
+        "chatSessionId": "sess_81fcada3-bc06-436d-a888-aeec7be09dca",
+        "timestamp": 1795935686306
+      }
+    ],
+    "3.2 Implement `raceModels` in `worker/src/race.ts`": [
+      {
+        "executionId": "24f190f2-42ff-4085-8228-6d936aaf66f0",
+        "chatSessionId": "sess_81fcada3-bc06-436d-a888-aeec7be09dca",
+        "timestamp": 1795935686709
+      },
+      {
+        "executionId": "24f190f2-42ff-4085-8228-6d936aaf66f0",
+        "chatSessionId": "sess_81fcada3-bc06-436d-a888-aeec7be09dca",
+        "timestamp": 1795935828846
+      }
+    ],
+    "3.3 Add the `model` log field in `worker/src/log.ts`": [
+      {
+        "executionId": "24f190f2-42ff-4085-8228-6d936aaf66f0",
+        "chatSessionId": "sess_81fcada3-bc06-436d-a888-aeec7be09dca",
+        "timestamp": 1795935834429
+      },
+      {
+        "executionId": "24f190f2-42ff-4085-8228-6d936aaf66f0",
+        "chatSessionId": "sess_81fcada3-bc06-436d-a888-aeec7be09dca",
+        "timestamp": 1795935879829
+      }
+    ],
+    "3.4 Use the race in `handleExpand` (`worker/src/expand.ts`)": [
+      {
+        "executionId": "24f190f2-42ff-4085-8228-6d936aaf66f0",
+        "chatSessionId": "sess_81fcada3-bc06-436d-a888-aeec7be09dca",
+        "timestamp": 1795935880265
+      },
+      {
+        "executionId": "24f190f2-42ff-4085-8228-6d936aaf66f0",
+        "chatSessionId": "sess_81fcada3-bc06-436d-a888-aeec7be09dca",
+        "timestamp": 1795935958726
+      }
+    ],
+    "3.5 Wire both callers in `worker/src/index.ts`": [
+      {
+        "executionId": "24f190f2-42ff-4085-8228-6d936aaf66f0",
+        "chatSessionId": "sess_81fcada3-bc06-436d-a888-aeec7be09dca",
+        "timestamp": 1795935959123
+      },
+      {
+        "executionId": "24f190f2-42ff-4085-8228-6d936aaf66f0",
+        "chatSessionId": "sess_81fcada3-bc06-436d-a888-aeec7be09dca",
+        "timestamp": 1795936034088
+      }
+    ],
+    "3.6 Make the listed existing-test changes only (REQ-BACKUP-17)": [
+      {
+        "executionId": "24f190f2-42ff-4085-8228-6d936aaf66f0",
+        "chatSessionId": "sess_81fcada3-bc06-436d-a888-aeec7be09dca",
+        "timestamp": 1795936034264
+      },
+      {
+        "executionId": "24f190f2-42ff-4085-8228-6d936aaf66f0",
+        "chatSessionId": "sess_81fcada3-bc06-436d-a888-aeec7be09dca",
+        "timestamp": 1795937147609
+      }
+    ],
+    "3.7 Write the example tests in `worker/test/backup_race.test.ts`": [
+      {
+        "executionId": "24f190f2-42ff-4085-8228-6d936aaf66f0",
+        "chatSessionId": "sess_81fcada3-bc06-436d-a888-aeec7be09dca",
+        "timestamp": 1795937747659
+      },
+      {
+        "executionId": "24f190f2-42ff-4085-8228-6d936aaf66f0",
+        "chatSessionId": "sess_81fcada3-bc06-436d-a888-aeec7be09dca",
+        "timestamp": 1795938007391
+      }
+    ],
+    "3.8 Write Property 3, the full-schedule race oracle": [
+      {
+        "executionId": "24f190f2-42ff-4085-8228-6d936aaf66f0",
+        "chatSessionId": "sess_81fcada3-bc06-436d-a888-aeec7be09dca",
+        "timestamp": 1795938007900
+      },
+      {
+        "executionId": "24f190f2-42ff-4085-8228-6d936aaf66f0",
+        "chatSessionId": "sess_81fcada3-bc06-436d-a888-aeec7be09dca",
+        "timestamp": 1795938109979
+      }
+    ],
+    "3.9 Verify the bug condition exploration test now passes": [
+      {
+        "executionId": "24f190f2-42ff-4085-8228-6d936aaf66f0",
+        "chatSessionId": "sess_81fcada3-bc06-436d-a888-aeec7be09dca",
+        "timestamp": 1795938110547
+      },
+      {
+        "executionId": "24f190f2-42ff-4085-8228-6d936aaf66f0",
+        "chatSessionId": "sess_81fcada3-bc06-436d-a888-aeec7be09dca",
+        "timestamp": 1795938198170
+      }
+    ],
+    "3.10 Verify the preservation test still passes": [
+      {
+        "executionId": "24f190f2-42ff-4085-8228-6d936aaf66f0",
+        "chatSessionId": "sess_81fcada3-bc06-436d-a888-aeec7be09dca",
+        "timestamp": 1795938197777
+      },
+      {
+        "executionId": "24f190f2-42ff-4085-8228-6d936aaf66f0",
+        "chatSessionId": "sess_81fcada3-bc06-436d-a888-aeec7be09dca",
+        "timestamp": 1795938250324
+      }
+    ],
+    "3. Fix: add the Backup_Model race to `POST /expand`": [
+      {
+        "executionId": "24f190f2-42ff-4085-8228-6d936aaf66f0",
+        "chatSessionId": "sess_81fcada3-bc06-436d-a888-aeec7be09dca",
+        "timestamp": 1795938250462
+      }
+    ],
+    "4. Update the steering line in `.kiro/steering/tech.md`": [
+      {
+        "executionId": "a7d82e7b-6f44-47f4-b10b-9c35f7ac8dd6",
+        "chatSessionId": "sess_4611107e-6ec5-4015-85af-6435f3e0f39c",
+        "timestamp": 1795938469244
+      },
+      {
+        "executionId": "a7d82e7b-6f44-47f4-b10b-9c35f7ac8dd6",
+        "chatSessionId": "sess_4611107e-6ec5-4015-85af-6435f3e0f39c",
+        "timestamp": 1795938788693
+      }
+    ],
+    "5. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "2bda07c5-fb99-4498-ac92-063e0f3530b3",
+        "chatSessionId": "sess_a6854ceb-c288-4576-ac87-6826447432a6",
+        "timestamp": 1795939834946
+      },
+      {
+        "executionId": "2bda07c5-fb99-4498-ac92-063e0f3530b3",
+        "chatSessionId": "sess_a6854ceb-c288-4576-ac87-6826447432a6",
+        "timestamp": 1795939903679
+      }
+    ]
+  }
+}

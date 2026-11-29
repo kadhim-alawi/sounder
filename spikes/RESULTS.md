@@ -26,3 +26,4 @@ Script (spikes/expand_spike, real Workers AI calls, 6 tests, temperature 0.2):
 - Llama 4 Scout 17B: hits 5/6, valid 22/24, median 2813 ms
 Decision: Llama 4 Scout. Its miss (P C M D -> "Please Call My Doctor") is a reasonable sentence.
 Consequences: the validator must discard invalid candidates (3 of 48 failed); latency target set from measurement, not the plan's 1.5 s.
+Run 2 (same script, same day): Llama 3.3 70B fp8-fast hits 2/6, valid 23/24, median 1082 ms; Llama 4 Scout hits 4/6, valid 22/24, median 1189 ms.

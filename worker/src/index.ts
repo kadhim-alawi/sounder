@@ -12,11 +12,16 @@ import type { Env } from "./env";
 import { handleExpand } from "./expand";
 import { consoleLog } from "./log";
 import { workersAiModelCaller } from "./model";
+import { BACKUP_MODEL_ID } from "./prompt";
 
 /**
  * The Worker's exported handler (REQ-ROUTE-1, REQ-ROUTE-5): `/expand` goes to
  * `handleExpand` with real dependencies built from `env` (D2); every other
  * request goes to `env.ASSETS.fetch` unchanged (E15).
+ *
+ * Both Model_Callers come from the one `AI` binding (REQ-BACKUP-13): the
+ * Primary_Model through the default `MODEL_ID`, and the Backup_Model through
+ * `BACKUP_MODEL_ID`. No new binding or config is needed.
  */
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -24,7 +29,8 @@ export default {
     if (url.pathname === "/expand") {
       return handleExpand(request, {
         rateLimiter: env.EXPAND_RATE_LIMITER,
-        modelCaller: workersAiModelCaller(env.AI),
+        modelCaller: workersAiModelCaller(env.AI), // Primary_Model
+        backupModelCaller: workersAiModelCaller(env.AI, BACKUP_MODEL_ID), // REQ-BACKUP-13
         now: () => Date.now(),
         log: consoleLog,
       });

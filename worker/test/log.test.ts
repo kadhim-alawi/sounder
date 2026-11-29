@@ -19,7 +19,7 @@ const BAD_BODY = JSON.stringify({ tokens: [TOKEN], note: TOKEN });
 /** Synthetic one-word candidates, each valid for the single token QZXW. */
 const CANDIDATES = ["Qzxwalpha", "Qzxwbravo.", "Qzxwcharlie!"];
 
-const LOG_KEYS = ["candidateCount", "event", "latencyMs", "status", "tokenCount"];
+const LOG_KEYS = ["candidateCount", "event", "latencyMs", "model", "status", "tokenCount"];
 
 interface Case {
   name: string;
@@ -79,11 +79,13 @@ describe("REQ-LOG-2, REQ-LOG-3, REQ-WORKERTEST-5: Worker_Log privacy", () => {
         kind: "resolve",
         reply: { response: JSON.stringify({ candidates: CANDIDATES }) },
       });
+      const backup = new MockModelCaller({ kind: "reject" });
       c.setup(limiter, model);
       let clock = 1000;
       const deps: ExpandDeps = {
         rateLimiter: limiter,
         modelCaller: model.caller,
+        backupModelCaller: backup.caller,
         now: () => clock++,
         log: consoleLog,
       };

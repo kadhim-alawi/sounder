@@ -42,16 +42,25 @@ export class MockRateLimiter implements RateLimiter {
   }
 }
 
-/** How a MockModelCaller answers: resolve with a reply, reject, or never settle. */
+/**
+ * How a MockModelCaller answers: resolve with a reply, reject, or never
+ * settle, either at once or after `ms` through `setTimeout` (`after`,
+ * `afterReject`; REQ-BACKUP-14, REQ-BACKUP-15). Like the real binding (design
+ * R1), the timed kinds ignore the abort signal.
+ */
 export type MockModelBehaviour =
   | { kind: "resolve"; reply: unknown }
   | { kind: "reject" }
-  | { kind: "never" };
+  | { kind: "never" }
+  | { kind: "after"; ms: number; reply: unknown }
+  | { kind: "afterReject"; ms: number };
 
 /** One recorded call to a MockModelCaller. */
 export interface MockModelCall {
   messages: ChatMessage[];
   signal: AbortSignal;
+  /** `Date.now()` when the call was made; fake time under fake timers (REQ-BACKUP-14). */
+  at: number;
 }
 
 /**
@@ -68,10 +77,18 @@ export class MockModelCaller {
 
   /** The `ModelCaller` function backed by this mock. */
   readonly caller: ModelCaller = (messages, signal) => {
-    this.calls.push({ messages, signal });
+    this.calls.push({ messages, signal, at: Date.now() });
     const b = this.behaviour;
     if (b.kind === "resolve") return Promise.resolve(b.reply);
     if (b.kind === "reject") return Promise.reject(new Error("MockModelCaller failure"));
+    if (b.kind === "after") {
+      return new Promise<unknown>((resolve) => setTimeout(() => resolve(b.reply), b.ms));
+    }
+    if (b.kind === "afterReject") {
+      return new Promise<unknown>((_, reject) =>
+        setTimeout(() => reject(new Error("MockModelCaller failure")), b.ms),
+      );
+    }
     return new Promise<unknown>(() => undefined);
   };
 }

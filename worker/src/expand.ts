@@ -3,22 +3,35 @@
  * REQ-EXPAND-11, REQ-LOG-1, REQ-LOG-2, design D2, D4 to D7).
  *
  * Checks run in the E9 order: method (405), rate limit (429), Content-Type
- * (415), body size (413), body shape (400), then the model (503 or 200). Each
- * response is logged once through the injected `log` with four numbers only.
- * Nothing here stores request data or logs what the user typed (REQ-LOG-1,
- * REQ-LOG-3); every caught error is discarded and mapped to a status code.
+ * (415), body size (413), body shape (400), then the Primary_Model /
+ * Backup_Model race (503 or 200, REQ-BACKUP-1 to REQ-BACKUP-12). Each
+ * response is logged once through the injected `log` with four numbers and the
+ * `model` field only (REQ-BACKUP-12). Nothing here stores request data or logs
+ * what the user typed (REQ-LOG-1, REQ-LOG-3); every caught error is discarded
+ * and mapped to a status code.
  */
 
-import type { ExpandLogEntry } from "./log";
-import { callModelWithTimeout, type ModelCaller } from "./model";
-import { processReply } from "./reply";
+import type { ExpandLogEntry, LogModel } from "./log";
+import type { ModelCaller } from "./model";
+import { raceModels } from "./race";
 import { parseTokenRequest, readBodyLimited } from "./request";
 
 /** Largest accepted request body in bytes (REQ-EXPAND-3, E11). */
 export const MAX_BODY_BYTES = 1024;
 
-/** Time limit for one Model call in milliseconds (REQ-EXPAND-9, D6). */
+/**
+ * The shared deadline for the Primary_Call and the Backup_Call, in
+ * milliseconds after t0 (REQ-EXPAND-9, REQ-BACKUP-9). A result at or after it
+ * does not count.
+ */
 export const MODEL_TIMEOUT_MS = 5000;
+
+/**
+ * Milliseconds after t0 at which the Backup_Call starts if the Primary_Model
+ * has not produced a Winning_Reply and has not already Finished
+ * (REQ-BACKUP-3).
+ */
+export const BACKUP_START_MS = 2500;
 
 /** Rate-limit key used when `CF-Connecting-IP` is missing (REQ-EXPAND-6, E13). */
 export const UNKNOWN_CLIENT_KEY = "unknown";
@@ -38,8 +51,13 @@ export interface RateLimiter {
 export interface ExpandDeps {
   /** Rate_Limiter, called once per POST before the body is read (REQ-EXPAND-6). */
   rateLimiter: RateLimiter;
-  /** Model_Caller for the one Model call (REQ-EXPAND-8). */
+  /** Model_Caller for the Primary_Model, called at t0 (REQ-EXPAND-8, REQ-BACKUP-1). */
   modelCaller: ModelCaller;
+  /**
+   * Model_Caller for the Backup_Model, called at most once per request
+   * (REQ-BACKUP-2, REQ-BACKUP-5, REQ-BACKUP-13).
+   */
+  backupModelCaller: ModelCaller;
   /** Current time in milliseconds; used for the logged latency only (REQ-LOG-2). */
   now: () => number;
   /** Receives one Worker_Log entry per request (REQ-LOG-2). */
@@ -87,11 +105,17 @@ function isJsonMediaType(header: string | null): boolean {
  *   the body is read; over the limit is 429; a throw counts as allowed (D5).
  * - Media type not `application/json`: 415. Body over 1,024 bytes: 413.
  *   Body stream error or not a Token_List: 400.
- * - Model error or no result within 5 s: 503. Otherwise 200 with the
- *   Reply_Processor output.
+ * - Then the Primary_Call starts at t0 and the Backup_Call as `raceModels`
+ *   decides (REQ-BACKUP-1 to REQ-BACKUP-5). The earliest Winning_Reply before
+ *   5 s gives 200 with its Reply_Processor output, the primary on a tie
+ *   (REQ-BACKUP-7). With no Winning_Reply, the response is 200 with an empty
+ *   list if any Reply arrived, otherwise 503; it is sent when both calls have
+ *   Finished or at the 5 s deadline, whichever comes first (REQ-BACKUP-9,
+ *   REQ-BACKUP-10).
  *
- * Logs one entry per request: Token count is set once the body parsed, and
- * Candidate count only for 200 (REQ-LOG-2, design error table).
+ * Logs one entry per request: Token count is set once the body parsed,
+ * Candidate count only for 200, and `model` is the source of the returned
+ * Candidates or `"none"` for every other response (REQ-LOG-2, REQ-BACKUP-12).
  */
 export async function handleExpand(request: Request, deps: ExpandDeps): Promise<Response> {
   const start = deps.now();
@@ -101,17 +125,19 @@ export async function handleExpand(request: Request, deps: ExpandDeps): Promise<
     body: unknown,
     tokenCount: number,
     candidateCount: number,
+    model: LogModel,
     extraHeaders?: Record<string, string>,
   ): Response => {
-    deps.log({ status, latencyMs: deps.now() - start, tokenCount, candidateCount });
+    deps.log({ status, latencyMs: deps.now() - start, tokenCount, candidateCount, model });
     return jsonResponse(status, body, extraHeaders);
   };
+  // Every non-200 logs `model: "none"` (REQ-BACKUP-12, Q4).
   const fail = (
     status: number,
     error: ExpandErrorCode,
     tokenCount = 0,
     extraHeaders?: Record<string, string>,
-  ): Response => finish(status, { error }, tokenCount, 0, extraHeaders);
+  ): Response => finish(status, { error }, tokenCount, 0, "none", extraHeaders);
 
   // 1. Method (REQ-EXPAND-1). No Rate_Limiter call (E9).
   if (request.method !== "POST") {
@@ -146,10 +172,19 @@ export async function handleExpand(request: Request, deps: ExpandDeps): Promise<
   const tokens = parseTokenRequest(bytes);
   if (tokens === null) return fail(400, "bad_request");
 
-  // 6. Model (REQ-EXPAND-8 to REQ-EXPAND-10).
-  const outcome = await callModelWithTimeout(deps.modelCaller, tokens, MODEL_TIMEOUT_MS);
-  if (outcome.kind !== "ok") return fail(503, "model_unavailable", tokens.length);
-
-  const candidates = processReply(outcome.reply, tokens);
-  return finish(200, { candidates }, tokens.length, candidates.length);
+  // 6. Primary_Model / Backup_Model race (REQ-EXPAND-8 to REQ-EXPAND-10,
+  //    REQ-BACKUP-1 to REQ-BACKUP-12).
+  const outcome = await raceModels(deps.modelCaller, deps.backupModelCaller, tokens, {
+    backupAfterMs: BACKUP_START_MS,
+    deadlineMs: MODEL_TIMEOUT_MS,
+  });
+  if (outcome.kind === "unavailable") return fail(503, "model_unavailable", tokens.length);
+  if (outcome.kind === "empty") return finish(200, { candidates: [] }, tokens.length, 0, "none");
+  return finish(
+    200,
+    { candidates: outcome.candidates },
+    tokens.length,
+    outcome.candidates.length,
+    outcome.source,
+  );
 }
