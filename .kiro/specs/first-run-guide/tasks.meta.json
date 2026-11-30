@@ -1,0 +1,252 @@
+{
+  "pbtResults": {
+    "1.2 Write Property 1 in `app/test/guide_properties_test.dart`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796017293400
+    },
+    "1.3 Write Property 2 in `app/test/guide_properties_test.dart`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796017293723
+    },
+    "1.4 Write Property 3 in `app/test/guide_properties_test.dart`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796017294666
+    }
+  },
+  "executionHistory": {
+    "1.1 Create `app/lib/compose/guide_step.dart` and `app/lib/compose/code_glyphs.dart`": [
+      {
+        "executionId": "8cefab78-45c3-448d-91ee-d430c906d6fd",
+        "chatSessionId": "sess_6b490bb0-8065-4ff7-9bb3-81543c386c4e",
+        "timestamp": 1795945079545
+      },
+      {
+        "executionId": "8cefab78-45c3-448d-91ee-d430c906d6fd",
+        "chatSessionId": "sess_6b490bb0-8065-4ff7-9bb3-81543c386c4e",
+        "timestamp": 1795945365856
+      }
+    ],
+    "1.2 Write Property 1 in `app/test/guide_properties_test.dart`": [
+      {
+        "executionId": "631dc79c-d3d6-4e5e-bb41-882a360e7a39",
+        "chatSessionId": "sess_f643e0d1-b0d4-4a07-bed8-5fd577ad5736",
+        "timestamp": 1795945541241
+      },
+      {
+        "executionId": "631dc79c-d3d6-4e5e-bb41-882a360e7a39",
+        "chatSessionId": "sess_f643e0d1-b0d4-4a07-bed8-5fd577ad5736",
+        "timestamp": 1795945915409
+      }
+    ],
+    "1.3 Write Property 2 in `app/test/guide_properties_test.dart`": [
+      {
+        "executionId": "37c38e07-6a33-4202-b7d4-9bd34a1a0e6e",
+        "chatSessionId": "sess_ce8a4ccb-0253-455c-a001-65037d1abf9f",
+        "timestamp": 1795946007731
+      },
+      {
+        "executionId": "37c38e07-6a33-4202-b7d4-9bd34a1a0e6e",
+        "chatSessionId": "sess_ce8a4ccb-0253-455c-a001-65037d1abf9f",
+        "timestamp": 1795946169321
+      }
+    ],
+    "1.4 Write Property 3 in `app/test/guide_properties_test.dart`": [
+      {
+        "executionId": "287328a5-c38a-4832-8319-ca3b49e39157",
+        "chatSessionId": "sess_41d9921e-a137-449e-9a82-21de952eeee2",
+        "timestamp": 1795971325884
+      },
+      {
+        "executionId": "287328a5-c38a-4832-8319-ca3b49e39157",
+        "chatSessionId": "sess_41d9921e-a137-449e-9a82-21de952eeee2",
+        "timestamp": 1795971453439
+      }
+    ],
+    "1. Add the guide step logic and its properties": [
+      {
+        "executionId": "287328a5-c38a-4832-8319-ca3b49e39157",
+        "chatSessionId": "sess_41d9921e-a137-449e-9a82-21de952eeee2",
+        "timestamp": 1795971453710
+      }
+    ],
+    "1.5 Write example tests in `app/test/guide_step_test.dart`": [
+      {
+        "executionId": "ccafe3f3-2762-49ac-bef3-7bdaf654c0da",
+        "chatSessionId": "sess_db428299-c03c-47a2-b43f-8955a2a7e9b3",
+        "timestamp": 1795972462661
+      },
+      {
+        "executionId": "ccafe3f3-2762-49ac-bef3-7bdaf654c0da",
+        "chatSessionId": "sess_db428299-c03c-47a2-b43f-8955a2a7e9b3",
+        "timestamp": 1795972721692
+      }
+    ],
+    "2.1 Create `app/lib/store/guide_store.dart` and `app/test/support/mock_guide_store.dart`": [
+      {
+        "executionId": "3fa2a225-6f76-4326-81b4-d0165f2c76b7",
+        "chatSessionId": "sess_384fa8e9-343e-4435-9a95-0b962732ee6b",
+        "timestamp": 1795974321278
+      },
+      {
+        "executionId": "3fa2a225-6f76-4326-81b4-d0165f2c76b7",
+        "chatSessionId": "sess_384fa8e9-343e-4435-9a95-0b962732ee6b",
+        "timestamp": 1795974461772
+      }
+    ],
+    "2.2 Extend `key_screen_state.dart` and `key_screen_controller.dart`": [
+      {
+        "executionId": "430d09a7-7aa2-43b0-bd99-1af12b64ff92",
+        "chatSessionId": "sess_4d0d298e-e9ce-4918-9250-51c0448e9093",
+        "timestamp": 1795976083563
+      },
+      {
+        "executionId": "430d09a7-7aa2-43b0-bd99-1af12b64ff92",
+        "chatSessionId": "sess_4d0d298e-e9ce-4918-9250-51c0448e9093",
+        "timestamp": 1795976234839
+      }
+    ],
+    "2. Add the Guide_Store and the controller state": [
+      {
+        "executionId": "430d09a7-7aa2-43b0-bd99-1af12b64ff92",
+        "chatSessionId": "sess_4d0d298e-e9ce-4918-9250-51c0448e9093",
+        "timestamp": 1795976235028
+      }
+    ],
+    "3.1 Create `app/lib/ui/guide_panel.dart` and `app/lib/ui/target_row.dart`": [
+      {
+        "executionId": "e62a055c-b799-4050-9a77-d6a4d1d92d2e",
+        "chatSessionId": "sess_c5d7d7d1-fef9-4481-8aa8-bfcb4bdfff51",
+        "timestamp": 1795977063073
+      },
+      {
+        "executionId": "e62a055c-b799-4050-9a77-d6a4d1d92d2e",
+        "chatSessionId": "sess_c5d7d7d1-fef9-4481-8aa8-bfcb4bdfff51",
+        "timestamp": 1795977206377
+      }
+    ],
+    "3.2 Create `app/lib/ui/letters_panel.dart`": [
+      {
+        "executionId": "4013aac0-9aab-4d1d-9158-f53099a03256",
+        "chatSessionId": "sess_a7eb25fc-7574-45bb-b51c-e426f3dbf83b",
+        "timestamp": 1795980788352
+      },
+      {
+        "executionId": "4013aac0-9aab-4d1d-9158-f53099a03256",
+        "chatSessionId": "sess_a7eb25fc-7574-45bb-b51c-e426f3dbf83b",
+        "timestamp": 1795980854263
+      }
+    ],
+    "3.3 Write the Letters_Panel widget test in `app/test/letters_panel_test.dart`": [
+      {
+        "executionId": "c27c431b-c94d-4377-93f1-dcef651208a1",
+        "chatSessionId": "sess_e61e1098-a7d2-4b9f-9f5a-be7b7c93b839",
+        "timestamp": 1795980885133
+      },
+      {
+        "executionId": "c27c431b-c94d-4377-93f1-dcef651208a1",
+        "chatSessionId": "sess_e61e1098-a7d2-4b9f-9f5a-be7b7c93b839",
+        "timestamp": 1795981027886
+      }
+    ],
+    "3. Add the panel widgets": [
+      {
+        "executionId": "c27c431b-c94d-4377-93f1-dcef651208a1",
+        "chatSessionId": "sess_e61e1098-a7d2-4b9f-9f5a-be7b7c93b839",
+        "timestamp": 1795981027992
+      }
+    ],
+    "4.1 Add Guide and Letters to `app/lib/ui/action_bar.dart`, gated on D8 approval": [
+      {
+        "executionId": "6fa1946d-dfe0-4565-90c9-093ed3f723a5",
+        "chatSessionId": "sess_137667e7-e4f0-4587-b2f9-4a628e48c8cf",
+        "timestamp": 1795982243933
+      },
+      {
+        "executionId": "6fa1946d-dfe0-4565-90c9-093ed3f723a5",
+        "chatSessionId": "sess_137667e7-e4f0-4587-b2f9-4a628e48c8cf",
+        "timestamp": 1795982757057
+      }
+    ],
+    "4.2 Replace the disabled-Expand colour assertions and add the disabled-Expand widget test in `app/test/action_bar_test.dart` (G10)": [
+      {
+        "executionId": "450a1944-e8cf-44c1-b8e9-b51944e30774",
+        "chatSessionId": "sess_c57c4dd2-ea12-4616-abda-dc2d73c3547d",
+        "timestamp": 1795983316345
+      },
+      {
+        "executionId": "450a1944-e8cf-44c1-b8e9-b51944e30774",
+        "chatSessionId": "sess_c57c4dd2-ea12-4616-abda-dc2d73c3547d",
+        "timestamp": 1795983485197
+      }
+    ],
+    "4. Change the Action_Bar": [
+      {
+        "executionId": "450a1944-e8cf-44c1-b8e9-b51944e30774",
+        "chatSessionId": "sess_c57c4dd2-ea12-4616-abda-dc2d73c3547d",
+        "timestamp": 1795983485321
+      }
+    ],
+    "5.1 Show the panels in `app/lib/ui/key_screen.dart`": [
+      {
+        "executionId": "06f36feb-2a36-466d-a67f-401e5f1d4616",
+        "chatSessionId": "sess_96b776ab-482a-4c4c-9dd2-bcb525f1f197",
+        "timestamp": 1795987417083
+      },
+      {
+        "executionId": "06f36feb-2a36-466d-a67f-401e5f1d4616",
+        "chatSessionId": "sess_96b776ab-482a-4c4c-9dd2-bcb525f1f197",
+        "timestamp": 1795988799680
+      }
+    ],
+    "5.2 Apply the G11 fix to existing Key_Screen widget tests": [
+      {
+        "executionId": "c1861de7-0c81-403e-b948-aec57752b5cc",
+        "chatSessionId": "sess_2e1ff698-740a-4db3-8767-a398dbbaea44",
+        "timestamp": 1795990531557
+      },
+      {
+        "executionId": "c1861de7-0c81-403e-b948-aec57752b5cc",
+        "chatSessionId": "sess_2e1ff698-740a-4db3-8767-a398dbbaea44",
+        "timestamp": 1795990767868
+      }
+    ],
+    "5. Wire the panels into the Key_Screen": [
+      {
+        "executionId": "c1861de7-0c81-403e-b948-aec57752b5cc",
+        "chatSessionId": "sess_2e1ff698-740a-4db3-8767-a398dbbaea44",
+        "timestamp": 1795990768209
+      }
+    ],
+    "5.3 Write the optional guide widget tests in `app/test/guide_panel_test.dart`": [
+      {
+        "executionId": "d36b6c49-763e-4156-bc87-2e116c9a3ec7",
+        "chatSessionId": "sess_d7e51a34-ae20-4ce0-abe9-f5559de5e065",
+        "timestamp": 1795991821866
+      },
+      {
+        "executionId": "d36b6c49-763e-4156-bc87-2e116c9a3ec7",
+        "chatSessionId": "sess_d7e51a34-ae20-4ce0-abe9-f5559de5e065",
+        "timestamp": 1795992055230
+      }
+    ],
+    "6. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "91d789c2-a08b-47f8-aeef-928ef69ed27f",
+        "chatSessionId": "sess_89cf2e8e-222e-431c-a067-6fa47c19bc38",
+        "timestamp": 1796017170165
+      },
+      {
+        "executionId": "91d789c2-a08b-47f8-aeef-928ef69ed27f",
+        "chatSessionId": "sess_89cf2e8e-222e-431c-a067-6fa47c19bc38",
+        "timestamp": 1796017336337
+      }
+    ],
+    "7. Record the timed 2-minute walkthrough in `.kiro/evidence/`": [
+      {
+        "executionId": "b5c76a93-8820-4fac-8c05-056d0bad52b2",
+        "chatSessionId": "sess_2296d47c-a73f-4f2c-a916-eb6001182910",
+        "timestamp": 1796020810400
+      }
+    ]
+  }
+}

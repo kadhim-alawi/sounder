@@ -17,6 +17,7 @@ import 'package:sounder/ui/partial_display.dart';
 import 'package:sounder/ui/sentence_display.dart';
 
 import 'support/manual_time_base.dart';
+import 'support/mock_guide_store.dart';
 import 'support/mock_speech_service.dart';
 
 /// One frame at 60 Hz, in Microseconds.
@@ -185,6 +186,7 @@ Future<KeyScreenHarness> pumpKeyScreen(
       overrides: [
         timeBaseProvider.overrideWithValue(clock),
         speechServiceProvider.overrideWithValue(mock),
+        guideStoreProvider.overrideWithValue(MockGuideStore(seen: true)),
       ],
       child: const MaterialApp(home: KeyScreen()),
     ),

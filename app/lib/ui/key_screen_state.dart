@@ -8,9 +8,11 @@ const Object _unset = Object();
 /// One immutable snapshot of what the Key_Screen shows: the Sentence, the
 /// Partial_Sequence, the switch state, whether the Fallback_View is shown,
 /// and the expansion area (Expansion_Notice, Thinking_Indicator,
-/// Candidate_List, Failure_Message).
+/// Candidate_List, Failure_Message), and the first-run-guide flags
+/// (Guide_Panel, Guide_Success, Letters_Panel; design D1).
 /// REQ-KEY-8, REQ-KEY-10, REQ-KEY-12, REQ-SPEAK-3, REQ-NOTICE-1, REQ-WAIT-1,
-/// REQ-CHOICE-1, REQ-FAIL-1, REQ-CHOICE-5.
+/// REQ-CHOICE-1, REQ-FAIL-1, REQ-CHOICE-5, REQ-GUIDE-1, REQ-GUIDE-12,
+/// REQ-LETTERS-1.
 @immutable
 final class KeyScreenState {
   /// Creates a snapshot. [sentence] and [candidates] are copied into
@@ -27,6 +29,9 @@ final class KeyScreenState {
     List<String> candidates = const <String>[],
     this.failureVisible = false,
     this.fallbackCandidate,
+    this.guideVisible = false,
+    this.guideSuccess = false,
+    this.lettersVisible = false,
   }) : assert(candidates.length <= 4, 'REQ-CHOICE-1: at most 4 candidates'),
        sentence = List<DecodedItem>.unmodifiable(sentence),
        candidates = List<String>.unmodifiable(candidates);
@@ -73,9 +78,24 @@ final class KeyScreenState {
   /// Sentence. REQ-CHOICE-5.
   final String? fallbackCandidate;
 
+  /// Whether the Guide_Panel is shown. Defaults to `false` until the
+  /// startup Guide_Seen read ends (G6). REQ-GUIDE-1, REQ-GUIDE-3,
+  /// REQ-GUIDE-6.
+  final bool guideVisible;
+
+  /// The Guide_Success latch (G4): set when a Candidate chosen for the
+  /// Guide_Target was spoken to completion, cleared by the Guide_Button.
+  /// REQ-GUIDE-12, REQ-GUIDE-6.
+  final bool guideSuccess;
+
+  /// Whether the Letters_Panel is shown. Not stored (design D6).
+  /// REQ-LETTERS-1.
+  final bool lettersVisible;
+
   /// Returns a copy with the given fields replaced. Pass
   /// `fallbackCandidate: null` to reset it; omit it to keep the current
-  /// value. REQ-KEY-12, REQ-CHOICE-5.
+  /// value. The guide flags are carried through unchanged unless given.
+  /// REQ-KEY-12, REQ-CHOICE-5, REQ-GUIDE-7, REQ-LETTERS-3.
   KeyScreenState copyWith({
     List<DecodedItem>? sentence,
     String? partialSequence,
@@ -86,6 +106,9 @@ final class KeyScreenState {
     List<String>? candidates,
     bool? failureVisible,
     Object? fallbackCandidate = _unset,
+    bool? guideVisible,
+    bool? guideSuccess,
+    bool? lettersVisible,
   }) => KeyScreenState(
     sentence: sentence ?? this.sentence,
     partialSequence: partialSequence ?? this.partialSequence,
@@ -98,5 +121,8 @@ final class KeyScreenState {
     fallbackCandidate: identical(fallbackCandidate, _unset)
         ? this.fallbackCandidate
         : fallbackCandidate as String?,
+    guideVisible: guideVisible ?? this.guideVisible,
+    guideSuccess: guideSuccess ?? this.guideSuccess,
+    lettersVisible: lettersVisible ?? this.lettersVisible,
   );
 }

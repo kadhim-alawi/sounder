@@ -20,6 +20,8 @@ Future<List<int>> _pumpBar(WidgetTester tester, {required bool enabled}) async {
           onClear: () {},
           onExpand: () => calls[0]++,
           expandEnabled: enabled,
+          onGuide: () {},
+          onLetters: () {},
         ),
       ),
     ),
@@ -35,16 +37,25 @@ Future<List<int>> _pumpBar(WidgetTester tester, {required bool enabled}) async {
   return (material.color, material.textStyle?.color);
 }
 
+/// The combined opacity of every [Opacity] above the button labelled
+/// [label]; 1.0 when there is none. REQ-DISABLED-1, REQ-DISABLED-3.
+double _opacity(WidgetTester tester, String label) => tester
+    .widgetList<Opacity>(
+      find.ancestor(of: _button(label), matching: find.byType(Opacity)),
+    )
+    .fold(1.0, (product, o) => product * o.opacity);
+
+/// The Action_Bar labels other than Expand. REQ-DISABLED-3.
+const _otherLabels = ['Speak', 'Undo', 'Clear', 'Guide', 'Letters'];
+
 void main() {
-  testWidgets('REQ-TOKENS-4: Expand is the button after Clear', (
-    tester,
-  ) async {
+  testWidgets('REQ-TOKENS-4: Expand is the button after Clear', (tester) async {
     await _pumpBar(tester, enabled: true);
     final labels = tester
         .widgetList<FilledButton>(find.byType(FilledButton))
         .map((b) => ((b.child! as Text).data))
         .toList();
-    expect(labels, ['Speak', 'Undo', 'Clear', 'Expand']);
+    expect(labels, ['Speak', 'Undo', 'Clear', 'Expand', 'Guide', 'Letters']);
     final size = tester.getSize(_button('Expand'));
     expect(size.width, greaterThanOrEqualTo(64));
     expect(size.height, greaterThanOrEqualTo(64));
@@ -60,18 +71,59 @@ void main() {
   });
 
   testWidgets(
-    'REQ-TOKENS-2: a disabled Expand ignores taps and keeps its colours',
+    'REQ-TOKENS-2, REQ-DISABLED-1, REQ-DISABLED-2, REQ-DISABLED-3: a disabled '
+    'Expand ignores taps',
     (tester) async {
       final calls = await _pumpBar(tester, enabled: false);
       expect(tester.widget<FilledButton>(_button('Expand')).enabled, isFalse);
       await tester.tap(_button('Expand'));
       await tester.pump();
       expect(calls[0], 0);
-      expect(_colours(tester, 'Expand'), (
-        SounderColors.released,
-        SounderColors.text,
-      ));
-      expect(_colours(tester, 'Expand'), _colours(tester, 'Clear'));
+      // REQ-DISABLED-1: drawn at opacity 0.5.
+      expect(_opacity(tester, 'Expand'), 0.5);
+      // REQ-DISABLED-2: exposed as a disabled button labelled Expand.
+      final handle = tester.ensureSemantics();
+      expect(
+        tester.getSemantics(_button('Expand')),
+        containsSemantics(
+          label: 'Expand',
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: false,
+        ),
+      );
+      handle.dispose();
+      // REQ-DISABLED-3: the contrast exemption covers only the disabled
+      // Expand; every other button keeps the shared colours at full opacity.
+      for (final label in _otherLabels) {
+        expect(_opacity(tester, label), 1.0, reason: label);
+        expect(_colours(tester, label), (
+          SounderColors.released,
+          SounderColors.text,
+        ), reason: label);
+      }
+    },
+  );
+
+  testWidgets(
+    'REQ-GUIDETEST-3, REQ-DISABLED-1, REQ-DISABLED-2: Expand fades and reads '
+    'as disabled only while disabled',
+    (tester) async {
+      final handle = tester.ensureSemantics();
+      for (final enabled in [false, true]) {
+        await _pumpBar(tester, enabled: enabled);
+        expect(_opacity(tester, 'Expand'), enabled ? 1.0 : 0.5);
+        expect(
+          tester.getSemantics(_button('Expand')),
+          containsSemantics(
+            label: 'Expand',
+            isButton: true,
+            hasEnabledState: true,
+            isEnabled: enabled,
+          ),
+        );
+      }
+      handle.dispose();
     },
   );
 

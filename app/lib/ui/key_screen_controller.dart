@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 import '../compose/expansion_client.dart';
+import '../compose/guide_step.dart';
 import '../compose/initials_validator.dart';
 import '../compose/key_session.dart';
 import '../compose/narrowing.dart';
@@ -14,6 +15,7 @@ import '../input/time_base.dart';
 import '../net/http_expansion_transport.dart';
 import '../speech/flutter_tts_speech_service.dart';
 import '../speech/speech_service.dart';
+import '../store/guide_store.dart';
 import '../store/notice_store.dart';
 import 'key_screen_state.dart';
 
@@ -51,6 +53,13 @@ final noticeStoreProvider = Provider<NoticeStore>(
   (ref) => SharedPreferencesNoticeStore(),
 );
 
+/// The store of Guide_Seen in browser storage. Tests override it with a
+/// mock defined under `app/test/` (REQ-GUIDETEST-5). REQ-GUIDE-1,
+/// REQ-GUIDE-3, REQ-GUIDE-5.
+final guideStoreProvider = Provider<GuideStore>(
+  (ref) => SharedPreferencesGuideStore(),
+);
+
 /// The Key_Screen controller and its published [KeyScreenState].
 /// REQ-KEY-6, REQ-KEY-12.
 final keyScreenControllerProvider =
@@ -73,7 +82,8 @@ final keyScreenControllerProvider =
 /// REQ-NOTICE-2, REQ-NOTICE-3, REQ-NOTICE-4, REQ-NOTICE-5, REQ-WAIT-3,
 /// REQ-WAIT-4, REQ-WAIT-6, REQ-CHOICE-1, REQ-CHOICE-3, REQ-CHOICE-4,
 /// REQ-CHOICE-5, REQ-CHOICE-6, REQ-NARROW-1, REQ-NARROW-2, REQ-FAIL-1,
-/// REQ-FAIL-2, REQ-FAIL-4.
+/// REQ-FAIL-2, REQ-FAIL-4, REQ-GUIDE-1, REQ-GUIDE-2, REQ-GUIDE-3,
+/// REQ-GUIDE-4, REQ-GUIDE-6, REQ-GUIDE-12, REQ-LETTERS-1.
 final class KeyScreenController extends Notifier<KeyScreenState> {
   late KeySession _session;
 
@@ -90,8 +100,9 @@ final class KeyScreenController extends Notifier<KeyScreenState> {
   int? _pendingId;
 
   /// Creates the one Live_Decoder with the default Calibration through a new
-  /// [KeySession], starts reading the Notice_Acceptance in the background
-  /// (design D10), and returns the empty state. REQ-KEY-6, REQ-NOTICE-5.
+  /// [KeySession], starts reading the Notice_Acceptance (design D10) and
+  /// Guide_Seen (G6) in the background, and returns the empty state.
+  /// REQ-KEY-6, REQ-NOTICE-5, REQ-GUIDE-1.
   @override
   KeyScreenState build() {
     _session = KeySession();
@@ -99,6 +110,7 @@ final class KeyScreenController extends Notifier<KeyScreenState> {
     _requestSeq = 0;
     _pendingId = null;
     unawaited(_loadAcceptance());
+    unawaited(_loadGuideSeen());
     return KeyScreenState.initial();
   }
 
@@ -218,20 +230,55 @@ final class KeyScreenController extends Notifier<KeyScreenState> {
   /// Candidate_List unchanged (E20). `failed` shows the Fallback_View with
   /// the Candidate text, `completed` hides it, `superseded` changes nothing.
   /// REQ-CHOICE-3, REQ-CHOICE-5, REQ-CHOICE-6.
+  ///
+  /// Whether the Sentence's words are exactly the Guide_Target is checked
+  /// before speech starts; only `completed` can then set Guide_Success, and
+  /// once set it stays set (design D5, G4). REQ-GUIDE-12.
   Future<void> choose(int n) async {
     final candidates = state.candidates;
     if (n < 1 || n > candidates.length) return;
     final text = candidates[n - 1];
+    final wasTarget = listEquals(guideWords(_session.sentence), guideTarget);
     final result = await ref.read(speechServiceProvider).speak(text);
     if (!ref.mounted) return;
     switch (result) {
       case SpeechResult.failed:
         state = state.copyWith(fallbackVisible: true, fallbackCandidate: text);
       case SpeechResult.completed:
-        state = state.copyWith(fallbackVisible: false, fallbackCandidate: null);
+        state = state.copyWith(
+          fallbackVisible: false,
+          fallbackCandidate: null,
+          guideSuccess: state.guideSuccess || wasTarget,
+        );
       case SpeechResult.superseded:
         break;
     }
+  }
+
+  /// The Guide_Button: shows the Guide_Panel and clears Guide_Success.
+  /// Writes nothing to the Guide_Store and leaves the Sentence and the
+  /// Candidate_List unchanged; while the panel is shown it stays shown.
+  /// REQ-GUIDE-6.
+  void openGuide() {
+    state = state.copyWith(guideVisible: true, guideSuccess: false);
+  }
+
+  /// Skip guide or Close (design D4): does nothing while the Guide_Panel is
+  /// hidden. Otherwise hides it and writes Guide_Seen in the background; a
+  /// failed write is dropped and shows nothing. The Sentence, the
+  /// Candidate_List and the Live_Decoder are unchanged. REQ-GUIDE-3,
+  /// REQ-GUIDE-4.
+  void closeGuide() {
+    if (!state.guideVisible) return;
+    state = state.copyWith(guideVisible: false);
+    unawaited(_storeGuideSeen());
+  }
+
+  /// The Letters_Button: shows the Letters_Panel if hidden, hides it if
+  /// shown. The Sentence, the Candidate_List and the Live_Decoder are
+  /// unchanged. REQ-LETTERS-1.
+  void toggleLetters() {
+    state = state.copyWith(lettersVisible: !state.lettersVisible);
   }
 
   /// The Escape key (design D12): closes the Fallback_View if it is shown,
@@ -314,6 +361,33 @@ final class KeyScreenController extends Notifier<KeyScreenState> {
       await ref.read(noticeStoreProvider).accept();
     } on Object {
       _noticeAccepted = false;
+    }
+  }
+
+  // Reads Guide_Seen once (G6). A `false` result or any error shows the
+  // Guide_Panel; a `true` result changes nothing, so a late read can never
+  // hide a panel the Guide_Button opened (design D3). REQ-GUIDE-1,
+  // REQ-GUIDE-2.
+  Future<void> _loadGuideSeen() async {
+    bool seen;
+    try {
+      seen = await ref.read(guideStoreProvider).isSeen();
+    } on Object {
+      // Treated as not stored; the error is not kept or logged.
+      seen = false;
+    }
+    if (!seen && ref.mounted) {
+      state = state.copyWith(guideVisible: true);
+    }
+  }
+
+  // Writes Guide_Seen; any error is dropped, so the next visit shows the
+  // Guide_Panel again. REQ-GUIDE-3, REQ-GUIDE-4.
+  Future<void> _storeGuideSeen() async {
+    try {
+      await ref.read(guideStoreProvider).markSeen();
+    } on Object {
+      // Ignored and not logged. REQ-GUIDE-4.
     }
   }
 
