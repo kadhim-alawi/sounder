@@ -126,7 +126,7 @@ Conventions for every task:
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: REQ-GUIDETEST-6, REQ-GUIDETEST-7, REQ-GUIDETEST-8, REQ-GUIDETEST-9, REQ-GUIDETEST-10_
 
-- [ ] 7. Record the timed 2-minute walkthrough in `.kiro/evidence/`
+- [x] 7. Record the timed 2-minute walkthrough in `.kiro/evidence/`
   - This task waits for the user. After the feature is deployed, the user does one timed walkthrough on the hosted app, from first load with cleared site storage to a Candidate spoken by step 4, and gives the agent the press count and the time
   - The agent records only what the user provides, in a new file `.kiro/evidence/first-run-guide-walkthrough.md`: date, browser, press count against the 18-action budget, time taken, and whether it is under 2 minutes
   - State that the walker is a developer, so the result checks the flow and press budget, not a first-time visitor (G13)
