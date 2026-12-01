@@ -28,5 +28,5 @@ inclusion: always
 
 ## Rules
 - New code goes in the folder above that owns it. Do not create new top-level folders without updating this file.
-- Root files: `README.md`, `LICENSE` (MIT, unmodified), `KIRO.md`, `THIRD_PARTY.md`, `.env.example`.
+- Root files: `README.md`, `LICENSE` (MIT, unmodified), `KIRO.md`, `THIRD_PARTY.md`.
 - `.gitignore` must never list `.kiro`.

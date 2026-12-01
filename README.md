@@ -140,6 +140,15 @@ flutter build web --release
 
 The hosted site is the reference build. Running the Worker locally with /expand has not been tested for the main app; spike 3 called Workers AI through `wrangler dev` after `wrangler login` (spikes/expand_spike). Without the Worker, /expand does not answer with 200, so by design (shorthand-expansion REQ-FAIL-1) Expand shows the failure message; this was not tested locally.
 
+## Deploy your own
+
+Sounder needs no environment variables. The Worker reaches Workers AI through the `AI` binding, and CI reads its credentials from GitHub secrets.
+
+1. Fork this repository.
+2. In the Cloudflare dashboard, create an API token that can deploy Workers.
+3. In your fork, add two GitHub repository secrets: `CLOUDFLARE_API_TOKEN` (the token) and `CLOUDFLARE_ACCOUNT_ID` (your Cloudflare account ID). [`deploy.yml`](.github/workflows/deploy.yml) reads them on lines 54 and 55.
+4. Push to `main`. The workflow runs the tests, builds the web app and deploys the Worker.
+
 ## Running tests
 
 Commands from [`tech.md`](.kiro/steering/tech.md):
