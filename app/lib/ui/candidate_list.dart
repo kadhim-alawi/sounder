@@ -12,12 +12,11 @@ import 'sounder_type.dart';
 /// Panel fill, radius 22, at least 80 high) showing a 52 px number circle
 /// and the full Candidate text in Fraunces 600 at 32 logical pixels,
 /// wrapping with no truncation (visual-identity V7), and has the semantic
-/// label `n. text`. The first card has a 2 px Ghost-light border, a
-/// Ghost-light number circle and the `SounderGlow.candidate` glow; the
-/// others have a 1 px Panel-border edge and a Text-colour number circle.
-/// Buttons have no splash, overlay or animation. The list starts
-/// `SounderGlow.clearance` (32 px) below whatever is above it, so the glow
-/// stays clear of text above (V14). The widget only reports which button
+/// label `n. text`. Every card that is not chosen looks the same: a 1 px
+/// Panel-border edge and a Text-colour number circle, with no glow; only
+/// the Chosen_Candidate is highlighted. Buttons have no splash, overlay or
+/// animation. The list starts `SounderGlow.clearance` (32 px) below
+/// whatever is above it (V14). The widget only reports which button
 /// was activated; the Key_Screen decides what to speak. Lay it out with a
 /// bounded width, as it stretches its buttons to fill it.
 /// REQ-CHOICE-2, REQ-CHOICE-3, REQ-A11Y-3, REQ-A11Y-4, REQ-KEY-12,
@@ -91,18 +90,14 @@ class CandidateList extends StatelessWidget {
     child: card,
   );
 
-  /// The Candidate card for list index [i]; the first one sits on a
-  /// `SounderGlow.candidate` glow. The Chosen_Candidate has a Ghost_Tint
-  /// fill, a 3 px Ghost-light border, the [spokenTag] and the selected
-  /// semantic state (V27). REQ-LOOK-4, REQ-LOOK-22, REQ-LOOK-40.
+  /// The Candidate card for list index [i]. The Chosen_Candidate has a
+  /// Ghost_Tint fill, a 3 px Ghost-light border, the [spokenTag] and the
+  /// selected semantic state (V27). REQ-LOOK-22, REQ-LOOK-40.
   Widget _card(int i) {
-    final first = i == 0;
     final isChosen = chosen == i + 1;
-    final button = FilledButton(
-      style: sounderCandidateStyle(
-        first: first,
-        chosen: isChosen,
-      ).copyWith(alignment: Alignment.centerLeft),
+    return FilledButton(
+      style: sounderCandidateStyle(chosen: isChosen)
+          .copyWith(alignment: Alignment.centerLeft),
       onPressed: () => onChoose(i + 1),
       child: Semantics(
         label: '${i + 1}. ${candidates[i]}',
@@ -111,7 +106,7 @@ class CandidateList extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            _NumberCircle(number: i + 1, first: first),
+            _NumberCircle(number: i + 1),
             const SizedBox(width: 16),
             Expanded(
               child: Text(
@@ -129,26 +124,16 @@ class CandidateList extends StatelessWidget {
         ),
       ),
     );
-    if (!first) return button;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: const BorderRadius.all(Radius.circular(22)),
-        boxShadow: [SounderGlow.candidate.shadow],
-      ),
-      child: button,
-    );
   }
 }
 
-/// The 52 px number circle of a Candidate card: Ghost-light fill with a
-/// Text-on-ghost-light number for the first Candidate (V6), otherwise a
-/// Text-colour fill with a 1 px Panel-border edge and the number in Night.
-/// Inter 700 at 24. REQ-LOOK-22.
+/// The 52 px number circle of a Candidate card: a Text-colour fill with a
+/// 1 px Panel-border edge and the number in Night, Inter 700 at 24.
+/// REQ-LOOK-22.
 class _NumberCircle extends StatelessWidget {
-  const _NumberCircle({required this.number, required this.first});
+  const _NumberCircle({required this.number});
 
   final int number;
-  final bool first;
 
   @override
   Widget build(BuildContext context) {
@@ -157,19 +142,13 @@ class _NumberCircle extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: first ? SounderColors.ghostLight : SounderColors.text,
-          border: first
-              ? null
-              : Border.all(color: SounderColors.panelBorder, width: 1),
+          color: SounderColors.text,
+          border: Border.all(color: SounderColors.panelBorder, width: 1),
         ),
         child: Center(
           child: Text(
             '$number',
-            style: SounderType.body(
-              24,
-              FontWeight.w700,
-              first ? SounderColors.onGhostLight : SounderColors.night,
-            ),
+            style: SounderType.body(24, FontWeight.w700, SounderColors.night),
           ),
         ),
       ),

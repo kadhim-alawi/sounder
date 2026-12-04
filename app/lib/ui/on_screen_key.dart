@@ -13,8 +13,8 @@ import 'sounder_type.dart';
 /// the circle (visual-identity V4).
 ///
 /// Released: radial Raised-to-Panel fill, 3 px Ghost-light border, soft
-/// glow and the Key_Hint [releasedCaption] (`Press` + a `Space` keycap +
-/// `or tap here` / `quick = dot · hold = dash`). Pressed: Ghost-light
+/// glow and the Key_Hint [releasedCaption] (`Press` + a bold `Space` +
+/// `or tap here` / `quick = dot | hold = dash`). Pressed: Ghost-light
 /// fill, 5 px border, strong glow and the Key_Hint [pressedCaption]
 /// (`Pressed` / `Release` + keycap + `to finish the symbol`) in
 /// Text-on-ghost-light, so the state does not depend on colour alone. The
@@ -36,8 +36,7 @@ class OnScreenKey extends StatefulWidget {
   static const double minHeight = 160;
 
   /// The keycap text inside the Key_Hint: Space padded with a no-break
-  /// space on each side, so the keycap outline clears the letters.
-  /// REQ-LOOK-37.
+  /// space on each side. REQ-LOOK-37.
   static const String keycap = '\u00A0Space\u00A0';
 
   /// Released Key_Hint before the keycap. REQ-LOOK-37.
@@ -45,8 +44,7 @@ class OnScreenKey extends StatefulWidget {
 
   /// Released Key_Hint after the keycap; the line break stands for the
   /// first � separator of the requested text. REQ-LOOK-37.
-  static const String releasedAfter =
-      ' or tap here\nquick = dot \u00B7 hold = dash';
+  static const String releasedAfter = ' or tap here\nquick = dot | hold = dash';
 
   /// Pressed Key_Hint before the keycap. REQ-LOOK-37.
   static const String pressedBefore = 'Pressed\nRelease ';
@@ -119,9 +117,8 @@ class _OnScreenKeyState extends State<OnScreenKey> {
 
   /// The Key_Hint (V26): one `Text.rich` whose plain text is
   /// [OnScreenKey.releasedCaption] or [OnScreenKey.pressedCaption], with
-  /// `Space` drawn as a keycap: bold, inside a 2 px rounded outline in the
-  /// caption colour (a stroked `TextStyle.background`), so the key keeps
-  /// exactly one `Text` and one `DecoratedBox` (V1). REQ-LOOK-10,
+  /// `Space` drawn bold with no outline, so the key keeps exactly one
+  /// `Text` and one `DecoratedBox` (V1). REQ-LOOK-10,
   /// REQ-LOOK-11, REQ-LOOK-27, REQ-LOOK-37.
   Widget _caption(BuildContext context, bool pressed) {
     final scaler = MediaQuery.textScalerOf(context);
@@ -138,17 +135,10 @@ class _OnScreenKeyState extends State<OnScreenKey> {
   }
 
   /// The Key_Hint span at font [size]: Inter 600 in the caption colour with
-  /// line height 1.35, and the bold stroked keycap. REQ-LOOK-37.
+  /// line height 1.35, and the bold `Space` keycap. REQ-LOOK-37.
   static TextSpan _captionSpan(bool pressed, double size) {
     final color = pressed ? SounderColors.onGhostLight : SounderColors.text;
-    final keycapStyle = TextStyle(
-      fontWeight: FontWeight.w700,
-      background: Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..strokeJoin = StrokeJoin.round,
-    );
+    const keycapStyle = TextStyle(fontWeight: FontWeight.w700);
     return TextSpan(
       style: SounderType.body(
         size,

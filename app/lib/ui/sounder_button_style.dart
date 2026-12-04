@@ -191,13 +191,12 @@ ButtonStyle sounderToggleStyle({required bool on}) => _base(
   ),
 );
 
-/// A Candidate card: Panel fill, radius 22, at least 80 high, with a 2 px
-/// Ghost-light border when [first] and a 1 px Panel-border edge otherwise
-/// (decoration; the card is identified by its number and text). The
-/// Chosen_Candidate (V27) has a Ghost_Tint fill and a 3 px Ghost-light
-/// border, kept while hovered. REQ-LOOK-13, REQ-LOOK-14, REQ-LOOK-22,
-/// REQ-LOOK-33, REQ-LOOK-40.
-ButtonStyle sounderCandidateStyle({required bool first, bool chosen = false}) {
+/// A Candidate card: Panel fill, radius 22, at least 80 high, with a 1 px
+/// Panel-border edge (decoration; the card is identified by its number and
+/// text). The Chosen_Candidate (V27) has a Ghost_Tint fill and a 3 px
+/// Ghost-light border, kept while hovered. REQ-LOOK-13, REQ-LOOK-14,
+/// REQ-LOOK-22, REQ-LOOK-33, REQ-LOOK-40.
+ButtonStyle sounderCandidateStyle({bool chosen = false}) {
   const chosenSide = BorderSide(color: SounderColors.ghostLight, width: 3);
   return _base(
     minimumSize: const Size(48, 80),
@@ -210,8 +209,6 @@ ButtonStyle sounderCandidateStyle({required bool first, bool chosen = false}) {
     ),
     normal: chosen
         ? chosenSide
-        : first
-        ? const BorderSide(color: SounderColors.ghostLight, width: 2)
         : const BorderSide(color: SounderColors.panelBorder, width: 1),
     hover: chosen ? chosenSide : hoverOutline,
   );

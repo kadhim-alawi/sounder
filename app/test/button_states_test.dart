@@ -55,18 +55,13 @@ final Map<String, (ButtonStyle, Color, Color)> variants = {
     Colors.transparent,
     SounderColors.text,
   ),
-  'first Candidate': (
-    sounderCandidateStyle(first: true),
-    SounderColors.panel,
-    SounderColors.text,
-  ),
-  'other Candidate': (
-    sounderCandidateStyle(first: false),
+  'unchosen Candidate': (
+    sounderCandidateStyle(),
     SounderColors.panel,
     SounderColors.text,
   ),
   'chosen Candidate': (
-    sounderCandidateStyle(first: false, chosen: true),
+    sounderCandidateStyle(chosen: true),
     SounderColors.ghostTint,
     SounderColors.text,
   ),

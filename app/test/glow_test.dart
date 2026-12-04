@@ -294,8 +294,8 @@ void glowClearanceTests() {
           );
           expect(
             _glowsIn<CandidateList>(tester, SounderGlow.candidate),
-            h.state.candidates.isEmpty ? 0 : 1,
-            reason: 'first Candidate glow',
+            0,
+            reason: 'no Candidate card glows',
           );
 
           expect(

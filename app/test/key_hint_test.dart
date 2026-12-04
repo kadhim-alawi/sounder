@@ -1,6 +1,6 @@
 // Tests for the Key_Hint inside the On_Screen_Key (visual-identity V26,
-// item 8 of the browser UI fixes): `Press`, a keycap-style `Space`, then
-// `or tap here · quick = dot · hold = dash`; while pressed, `Pressed` and
+// item 8 of the browser UI fixes): `Press`, a bold `Space`, then
+// `or tap here · quick = dot | hold = dash`; while pressed, `Pressed` and
 // `Release Space to finish the symbol`. The key's semantics do not change.
 // The harness and mocks come from layout_test.dart; nothing is stored, sent
 // or spoken. No pumpAndSettle (REQ-LOOKTEST-9).
@@ -9,7 +9,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sounder/ui/on_screen_key.dart';
-import 'package:sounder/ui/sounder_colors.dart';
 
 import 'layout_test.dart' show pumpLayoutScreen;
 
@@ -37,7 +36,7 @@ void main() {
   test('REQ-LOOK-37, REQ-LOOKTEST-15: the hint texts read as item 8 asks', () {
     expect(
       _words(OnScreenKey.releasedCaption),
-      'Press Space or tap here quick = dot \u00B7 hold = dash',
+      'Press Space or tap here quick = dot | hold = dash',
     );
     expect(
       _words(OnScreenKey.pressedCaption),
@@ -50,7 +49,7 @@ void main() {
   for (final width in hintWidths) {
     testWidgets('REQ-LOOK-37, REQ-LOOK-10, REQ-LOOK-11, REQ-LOOKAMEND-4, '
         'REQ-LOOKTEST-15: at $width px the key always shows the hint with a '
-        'bold, outlined Space keycap, inside the circle, and its semantics stay '
+        'bold Space with no outline, inside the circle, and its semantics stay '
         'Morse key / released or pressed', (tester) async {
       final semantics = tester.ensureSemantics();
       final h = await pumpLayoutScreen(tester, width: width);
@@ -75,14 +74,7 @@ void main() {
         );
         final keycap = _keycap(paragraph.text);
         expect(keycap.style!.fontWeight, FontWeight.w700);
-        final paint = keycap.style!.background!;
-        expect(paint.style, PaintingStyle.stroke);
-        expect(paint.strokeWidth, 2);
-        expect(
-          paint.color.toARGB32(),
-          (pressed ? SounderColors.onGhostLight : SounderColors.text)
-              .toARGB32(),
-        );
+        expect(keycap.style!.background, isNull);
 
         // The hint fits the 0.72 × diameter box and the key square, and
         // no glyph is clipped.
