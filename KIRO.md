@@ -4,7 +4,7 @@ This file lists the Kiro features we used, with links to the files they produced
 
 ## Specs
 
-Seven specs, in the order they were built. All seven use the requirements-first workflow (`.config.kiro`); none is design-first. Two are bugfix specs, which start from `bugfix.md` instead of `requirements.md`.
+Eight specs, in the order they were built. All seven use the requirements-first workflow (`.config.kiro`); none is design-first. Two are bugfix specs, which start from `bugfix.md` instead of `requirements.md`.
 
 | Spec | Type | What it delivered |
 |---|---|---|
@@ -15,6 +15,7 @@ Seven specs, in the order they were built. All seven use the requirements-first 
 | [shorthand-expansion](.kiro/specs/shorthand-expansion/) | Feature | Part A: the Worker's `POST /expand` with Workers AI and the TypeScript validator. Part B: the Expand flow, opt-in notice, candidate list and Dart validator in the app. |
 | [expansion-backup-model](.kiro/specs/expansion-backup-model/) | Bugfix | Llama 3.3 70B as a backup when Llama 4 Scout is slow, fails or returns no valid candidate. |
 | [first-run-guide](.kiro/specs/first-run-guide/) | Feature | The inline guide for `I W S W P`, the Letters panel, and a disabled Expand that looks and reads as disabled. |
+| [visual-identity](.kiro/specs/visual-identity/) | Feature (design-first) | The 'spooky but kind' look: night palette with 7:1 contrast pairs tested, bundled Fraunces and Inter fonts (no font requests to Google), two-column layout, round glowing key that draws Morse as shapes, the ghost guide, Guide and Letters toggles, chosen-candidate state and keyboard focus group for candidates. |
 
 Every acceptance criterion has an ID such as `REQ-TIMING-3`, and every spec records its open decisions with a letter and number (for example K10, E25, G13, Q2) so they can be reviewed. Each spec's `tasks.meta.json` records the property-test status of each task.
 
