@@ -107,7 +107,7 @@ Scout was chosen for its hit rate. 3 of 48 candidates in run 1 failed the initia
 |---|---|---|---:|---:|---|---|
 | 1 | 2026-11-28, about 18:00 Asia/Riyadh | Firefox 159.0 | 3,881 ms | 4,246 ms | 4 of 24 returned 503 | Not met |
 | 2 | 2026-11-28, about 23:40 Asia/Riyadh | Chrome 158 | 2,744 ms | 2,744 ms | 0 of 24 | Met |
-| 3 | [TODO: run 3 at a busy hour after the backup model was deployed; expansion-backup-model task 6 is still open] | | | | | |
+| 3 | 2026-12-04, about 21:15 Asia/Riyadh, after the backup model was deployed | Chrome | 928 ms | 928 ms | 0 of 24 | Met |
 
 In run 1, all four 503 replies came at about the 5 s server model timeout, and latency rose during the run: the first 6 requests had a median of 2,250.5 ms and the last 6 a median of 4,740.5 ms. At busy times about 1 Expand in 6 ended in the failure message. That led to the [expansion-backup-model](.kiro/specs/expansion-backup-model/bugfix.md) bugfix, which adds Llama 3.3 70B as a backup when Scout is slow or fails. Runs 1 and 2 were both made before the backup existed, so they measure Scout alone.
 

@@ -196,6 +196,18 @@
         "chatSessionId": "sess_a6854ceb-c288-4576-ac87-6826447432a6",
         "timestamp": 1795939903679
       }
+    ],
+    "6. Record Run 3 in `eval/expansion_latency.md` after deploy": [
+      {
+        "executionId": "83cb1dc8-64ad-48cc-9837-644dfc520681",
+        "chatSessionId": "sess_8598577e-3475-40c0-8d47-90bb21ef1074",
+        "timestamp": 1796408310175
+      },
+      {
+        "executionId": "83cb1dc8-64ad-48cc-9837-644dfc520681",
+        "chatSessionId": "sess_8598577e-3475-40c0-8d47-90bb21ef1074",
+        "timestamp": 1796408417648
+      }
     ]
   }
 }
