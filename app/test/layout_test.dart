@@ -212,25 +212,24 @@ void main() {
   // Arrangement (Property 3: Layout switch, widget part)
   // -------------------------------------------------------------------------
   group('arrangement', () {
-    /// Pumps the screen with the Guide_Panel shown, keys `E T`, starts an
-    /// Expand (Thinking_Indicator in the expansion area) and opens the
-    /// Letters_Panel, so every arranged part is on screen.
+    /// Pumps the screen with the Guide_Panel shown, keys `E T` and starts an
+    /// Expand (Thinking_Indicator in the expansion area); the Letters_Panel
+    /// is shown from startup (V23), so every arranged part is on screen.
     Future<LayoutHarness> pumpFull(WidgetTester tester, double width) async {
       final h = await pumpLayoutScreen(tester, width: width, guideSeen: false);
       expect(find.byType(GuidePanel), findsOneWidget);
       await h.keyET();
       await h.pressKey(LogicalKeyboardKey.arrowDown);
       expect(h.state.thinking, isTrue);
-      await h.tapButton('Letters');
       expect(h.state.lettersVisible, isTrue);
       return h;
     }
 
     for (final width in layoutWidths.where((w) => w >= 900)) {
       testWidgets(
-        'REQ-LOOK-6, REQ-LOOKAMEND-11, REQ-LOOKTEST-3: at $width px the '
-        'Wide_Layout puts the Header above a 420 px left column (key, bar) '
-        'and a right column (Sentence_Card, Guide_Panel, expansion area, '
+        'REQ-LOOK-6, REQ-LOOK-34, REQ-LOOKAMEND-11, REQ-LOOKTEST-3: at $width '
+        'px the Wide_Layout puts the Header above a 420 px left column (key, '
+        'bar) and a right column (Guide_Panel, Sentence_Card, expansion area, '
         'Letters_Panel), centred at most 1280 px wide',
         (tester) async {
           final h = await pumpFull(tester, width);
@@ -263,10 +262,11 @@ void main() {
           final card = h.rectOf(find.byType(SentenceCard));
           expect(card.left, moreOrLessEquals(key.right + 32));
           expect(card.right, moreOrLessEquals(contentRight));
-          expect(card.top, moreOrLessEquals(key.top));
+          final guide = h.rectOf(find.byType(GuidePanel));
+          expect(guide.top, moreOrLessEquals(key.top));
           final right = <(String, Finder)>[
-            ('SentenceCard', find.byType(SentenceCard)),
             ('GuidePanel', find.byType(GuidePanel)),
+            ('SentenceCard', find.byType(SentenceCard)),
             ('ThinkingIndicator', find.byType(ThinkingIndicator)),
             ('LettersPanel', find.byType(LettersPanel)),
           ];
@@ -286,17 +286,17 @@ void main() {
 
     for (final width in layoutWidths.where((w) => w < 900)) {
       testWidgets(
-        'REQ-LOOK-7, REQ-LOOKAMEND-11, REQ-LOOKTEST-3: at $width px the '
-        'Narrow_Layout is one column: Header, Sentence_Card, Guide_Panel, '
-        'Morse_Key_Area, Speak, the Expand/Undo/Clear row, the expansion '
-        'area and the Letters_Panel',
+        'REQ-LOOK-7, REQ-LOOK-34, REQ-LOOKAMEND-11, REQ-LOOKTEST-3: at $width '
+        'px the Narrow_Layout is one column: Header, Guide_Panel, '
+        'Sentence_Card, Morse_Key_Area, Speak, the Expand/Undo/Clear row, the '
+        'expansion area and the Letters_Panel',
         (tester) async {
           final h = await pumpFull(tester, width);
 
           expectTopToBottom(h, [
             ('ScreenHeader', find.byType(ScreenHeader)),
-            ('SentenceCard', find.byType(SentenceCard)),
             ('GuidePanel', find.byType(GuidePanel)),
+            ('SentenceCard', find.byType(SentenceCard)),
             ('MorseKeyArea', find.byType(MorseKeyArea)),
             ('Speak', find.widgetWithText(FilledButton, 'Speak')),
             ('Expand', find.widgetWithText(FilledButton, 'Expand')),
@@ -423,7 +423,11 @@ void main() {
           expect(h.state.candidates, isNotEmpty);
           expectUnmoved('with the notice, Thinking… and Candidates shown');
 
-          // Letters_Panel.
+          // Letters_Panel: shown from startup (V23), so hide it, then show
+          // it again.
+          await h.tapButton('Letters');
+          expect(find.byType(LettersPanel), findsNothing);
+          expectUnmoved('when the Letters_Panel was hidden');
           await h.tapButton('Letters');
           expect(find.byType(LettersPanel), findsOneWidget);
           expectUnmoved('when the Letters_Panel appeared');
@@ -455,7 +459,6 @@ void main() {
           await h.pressKey(LogicalKeyboardKey.arrowDown); // send
           h.client.fail(0, ExpansionFailureKind.status);
           await h.frame();
-          await h.tapButton('Letters');
           expectTopToBottom(h, [
             above,
             ('FailureMessage', find.byType(FailureMessage)),
@@ -722,7 +725,6 @@ final List<AuditedState> auditedStates = [
   AuditedState('Candidate_List', reachCandidates),
   AuditedState('Letters_Panel open', (h) async {
     await h.keyET();
-    await h.tapButton('Letters');
     expect(find.byType(LettersPanel), findsOneWidget);
   }),
   AuditedState('Fallback_View with the Sentence', speechFails: true, (h) async {

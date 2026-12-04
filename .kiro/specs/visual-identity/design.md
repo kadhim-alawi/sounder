@@ -41,7 +41,20 @@ Content from these sources was rephrased for compliance with licensing restricti
 - **V17. Button labels stay on one line (browser bug 1).** In the Wide_Layout the Action_Bar is 420 px wide, so Expand, Undo and Clear are each `(420 − 2 × 12) / 3 = 132` px wide, and after the 24 px side padding of the outline and secondary styles only 84 px remain for the label. Inter 600 at 24 px needs about that much for `Expand`, so the browser wrapped it to `Expan` / `d`. Every Action_Bar and Header label is now a `ButtonLabel`: one `Text` with `maxLines: 1` and `softWrap: false` inside `FittedBox(fit: BoxFit.scaleDown)`. A label that fits is drawn at full size; a label that does not is scaled down on one line. Buttons stay `FilledButton`s with the same styles and minimum sizes (V1, REQ-LOOK-13), so `find.widgetWithText(FilledButton, label)` and every existing test still find them. Candidates keep wrapping text (REQ-CHOICE-2), and Skip guide and Close in the Speech_Bubble are not changed.
 - **V18. Word codes at the normal size, spread by word spacing (browser bug 2).** The old `paintWordCodes` used `unit = min(0.12 × fontSize, (box.width + 0.8 × space) / units)` with the space estimated as `0.25 × fontSize`. Under a narrow word with a long code (P, `.--.`, 11 units) the unit shrank, and the estimate did not match Fraunces' real space, so shapes of neighbouring words ran together. Now every drawn word's code uses the Code_Unit `0.12 × fontSize`, and the room comes from the text: the Sentence_Card computes a Sentence_Word_Spacing (extra width per space, `TextStyle.wordSpacing`) so that neighbouring codes on the same line are at least 12 px apart, and applies it identically to the `SentenceDisplay` `Text` and to the `WordCodePainter` `TextPainter`, so line breaks and word boxes still match. Two consequences: a code under a word at the start or end of a line can be wider than the word, so its box is shifted sideways just enough to stay inside the `SentenceDisplay` width (it never leaves the card); and a word whose code is wider than the whole line gets no shapes, like a word broken across lines (V12). The spacing applies only inside the Sentence_Card; the Fallback_View keeps `SentenceDisplay` with word spacing 0. The user chose computed spacing over a fixed larger spacing.
 
-The user accepted V1 to V15 as listed. V16 was added afterwards to record the user's Q4 decision. V17 and V18 were added after tasks 1 to 10 for the two bugs seen in a real browser; the user chose to amend this spec with computed word spacing.
+- **V19. One Action_Bar row at 1.4 : 1 : 1, labels fitted by size (amendment 2, item 1; amends V17).** Expand, Undo and Clear always share one `Row` with flex 14 : 10 : 10 and 12 px gaps; the `Wrap` below 360 px is removed (`ActionBar.equalRowMinWidth` is now 0). The three use 8 px horizontal padding instead of 24. Each label stays one `Text(maxLines: 1, softWrap: false)` as the direct child of its `FilledButton`, because `action_bar_test.dart` reads `(button.child as Text).data`; so V17's `ButtonLabel`/`FittedBox` is not built. Instead the Action_Bar measures each label with a `TextPainter` (`fittedSpanSize` in `label_fit.dart`) and passes the largest size up to 24 (28 for Speak) that fits the button's content width. With Inter the full 24 px fits even at 320 px: Expand gets `(288 − 24) × 14 / 34 − 16 − 4 ≈ 89` px for a label of about 84 px.
+- **V20. Hover, pressed and focus on every button (item 2).** `_base` in `sounder_button_style.dart` resolves the state: hovered gives Raised #2A2340 fill, Text label and a 2 px Ghost-light outline; pressed (with or without hover) gives Panel #1F1A2E, one step darker than Raised, with the same label and outline; focus keeps the 3 px ring and wins over hover; disabled keeps the rest look (REQ-DISABLED-3). The label is always Text in these states, because Text is 13.27:1 on Raised and 15.06:1 on Panel, while a rest label such as Text-on-ghost-light or Bubble link would fail 7:1 on Raised. Amended by V29: Speak and the enabled Expand hover to a lighter tint instead.
+- **V21. Guide above the Sentence_Card (item 3).** Wide right column: Guide_Panel, Sentence_Card, expansion area, Letters_Panel. Narrow: Header, Guide_Panel, Sentence_Card, Morse_Key_Area, Action_Bar, expansion area, Letters_Panel. The narrow layout adds 16 px after the Action_Bar so text below it stays 32 px from the new Expand glow (V14, V25).
+- **V22. Header_Toggles (item 4).** Guide and Letters become `HeaderToggle` widgets: a `FilledButton` in `sounderToggleStyle(on:)` holding a 12 px dot, the label and the word `ON` or `OFF`. ON: 2 px Ghost-light border, Ghost_Tint fill, filled Ghost-light dot. OFF: 2 px Control outline border, transparent, hollow Control outline dot. A `Semantics(toggled: on)` inside the button merges into the button's node, so a screen reader hears "Guide, toggle button, on"; the dot and the ON/OFF word are excluded. Pressing Letters calls `toggleLetters`; pressing Guide is amended by V30.
+- **V23. Letters_Panel at startup (item 5).** `KeyScreenState.initial()` sets `lettersVisible: true`. The Guide_Panel keeps its rule (shown unless Guide_Seen is stored), so a first visit shows both.
+- **V24. Bold key actions (item 6).** The pure function `guideLineParts(step)` in the new `compose/guide_emphasis.dart` cuts `guideLineText(step)` into plain and bold runs; the panel draws them as one `Text.rich`. Joining the runs gives exactly `guideLineText(step)`, so `find.text`, the live-region label and `guide_step.dart` are unchanged. For a Guide_Hint the search starts after the word, so the user's word is never bold.
+- **V25. Pumpkin Expand (item 7).** Enabled: `sounderPumpkinStyle()` (Pumpkin fill, Night label, 8.96:1, no border) inside a `DecoratedBox` with `SounderGlow.expand` (Pumpkin, alpha 0.30, blur 16, `tintAt(32)` about 0.0002). `GlowSpec` gains a `color` (default Ghost-light); `SounderGlow.all` stays the five Ghost-light glows so `glow_test.dart` is unchanged. Disabled: the outline style at opacity 0.5, as before.
+- **V26. Key_Hint (item 8).** The caption becomes `Press ⟨Space⟩ or tap here` / `quick = dot · hold = dash` and, pressed, `Pressed` / `Release ⟨Space⟩ to finish` / `the symbol`. The line break stands for the first `·` of the requested text, so the hint fits inside the circle. The keycap is a span of the same `Text.rich` in Inter 700 with a stroked `TextStyle.background` (2 px, round joins), so `OnScreenKey` keeps one `Text` and one `DecoratedBox` (V1). Size: up to 18 px, fitted to `0.72 × Key_Diameter` with `fittedSpanSize` under the inherited `DefaultTextStyle`. A `FittedBox` was tried first and rejected: it reports the unscaled size, so the no-overflow test saw a 524 px wide paragraph at 320 px. Key semantics (`Morse key`, `pressed`/`released`) are unchanged.
+- **V27. Chosen_Candidate (item 9).** `KeyScreenState.chosenCandidate` (1-based, nullable). `choose(n)` sets it before calling speech, so the mark shows in the next frame (principle 1) whatever the speech result; `_publish` clears it when the Sentence changes and `_send` clears it when a reply sets a new Candidate_List. While Expand is pending the old list and the mark stay (shorthand-expansion D13). The card gets a Ghost_Tint fill, a 3 px Ghost-light border (kept on hover), a `✓ SPOKEN` pill (Text-on-ghost-light on Ghost-light) and `Semantics(selected: true)`; its label stays `n. text`.
+- **V28. Candidate keyboard use (item 10).** The list is a `FocusTraversalGroup(policy: OrderedTraversalPolicy())` with `NumericFocusOrder(i)` per card, so Tab goes 1, 2, 3, 4 and then leaves. Each card sits under a `Focus(canRequestFocus: false, skipTraversal: true)` whose `onKeyEvent` sees keys before the Key_Screen root while that card is focused: `keyActionFor(event) == KeyAction.speak` (non-repeat Enter or Numpad Enter key-down) calls `onChoose(n)` and is handled; every other key is ignored and reaches the root, so Space stays the Morse key and number keys keep working. With focus anywhere else Enter stays a Speak_Action.
+- **V29. Lighter hover on Speak and Expand (user decision after amendment 2, amends V20).** Speak hovers to Speak_Hover #B8FBE2 under its Text-on-ghost-light label (13.07:1) and the enabled Expand to Expand_Hover #FFB98A under its Night label (11.18:1); both keep the 2 px Ghost-light outline. `_base` takes `hoverBackground` and `hoverForeground` (default Raised and Text), so every other button is unchanged. Pressed stays Panel with a Text label for every button. The two colours are derived constants in `sounder_colors.dart`, like Ghost_Tint, and both pairs are in `textPairs`.
+- **V30. Guide while ON closes the guide (user decision, amends V22).** The Key_Screen passes `_closeGuide` as `onGuide` while the Guide_Panel is shown, and `openGuide` otherwise. `_closeGuide` is the Skip guide action: `closeGuide()` hides the panel and stores Guide_Seen in the background, then focus returns to the root so Space keeps keying. This replaces first-run-guide REQ-GUIDE-6's "while the panel is shown it stays shown"; one assertion of `guide_panel_test.dart` changes (change H).
+
+The user accepted V1 to V15 as listed. V16 was added afterwards to record the user's Q4 decision. V17 and V18 were added after tasks 1 to 10 for the two bugs seen in a real browser; the user chose to amend this spec with computed word spacing. V19 to V28 were added for the ten fixes the user asked for after a second browser check (amendment 2, see the section "Amendment 2: ten browser UI fixes"). V29 and V30 record the user's decisions on the two questions amendment 2 raised.
 
 ### Out of scope and mockup differences
 
@@ -1604,6 +1617,141 @@ One walkthrough of the hosted build at 1024 px and at 375 px, from cleared stora
 | first-run-guide D7 | Palette unchanged, `colors_test.dart` untouched | Superseded: palette replaced, `colors_test.dart` rewritten (change A). |
 | shorthand-expansion D14 | Expansion area below the action bar; nothing there moves the Sentence, Partial_Sequence or key | Kept in narrow layouts. In wide layouts the expansion area is in the right column under the guide; it still cannot move the key or the buttons. The Partial_Sequence is now inside the key. |
 | shorthand-expansion E17 / REQ-CHOICE-2 | Candidate text at least 32 px | Kept at 32 px (V7; Q2 resolved: 32 px). |
+
+## Amendment 2: ten browser UI fixes
+
+The user looked at the app in a real browser after tasks 1 to 10 and asked for ten fixes (V19 to V28). This section is the design for them. Where it differs from an earlier section, this section wins. Scope: `app/lib/ui/`, two new files (`app/lib/compose/guide_emphasis.dart`, `app/lib/ui/label_fit.dart`), `key_screen_state.dart` and `key_screen_controller.dart` (one field, set and cleared), no file under `packages/morse_core/` or `worker/`, no new package. Not in scope: the V18 word spacing (tasks 12 to 15 stay open).
+
+### Components and interfaces
+
+| File | Change |
+| --- | --- |
+| `ui/label_fit.dart` (new) | `fittedSpanSize({spanAt, size, maxWidth, textScaler})`: lays out `spanAt(s)` with no width limit and returns the largest `s ≤ size` whose width fits `maxWidth`; the first retry scales by the measured overflow × 0.98, later ones by 0.95, at most 8 tries, never below 1, every `TextPainter` disposed. `fittedLabelSize({text, size, weight, maxWidth, textScaler})` wraps it for one Inter label. |
+| `ui/action_bar.dart` | One `LayoutBuilder`. `unit = (width − 2 × 12) / 34`; Expand `14 × unit`, Undo and Clear `10 × unit`. Label room = button width − 2 × 8 padding − 4 border allowance. Each label is `Text(label, maxLines: 1, softWrap: false)` with the style's `textStyle` replaced by `SounderType.body(fitted, w600 or w700, colour)`. Expand: `sounderPumpkinStyle()` in a `DecoratedBox` with `SounderGlow.expand` while enabled; `sounderOutlineStyle()` under `Opacity(0.5)` while disabled. Constants: `expandFlex = 14`, `rowFlex = 10`, `rowPadding = 8`, `borderAllowance = 4`, `equalRowMinWidth = 0`. |
+| `ui/sounder_button_style.dart` | `_base` takes `normal` and `hover` sides and resolves fill, label and side per state (V20). New `sounderPumpkinStyle()` and `sounderToggleStyle({on})`; `sounderCandidateStyle({first, chosen = false})`. Constants `hoverOutline`, `hoverFill` (Raised), `pressedFill` (Panel), `activeLabel` (Text). The link style's underline now takes the label colour in every state (no fixed `decorationColor`). |
+| `ui/screen_header.dart` | `ScreenHeader({onGuide, onLetters, guideOn = false, lettersOn = false})` (the defaults keep `focus_ring_test.dart` compiling unchanged) and the public `HeaderToggle({label, on, onPressed})` with `onText = 'ON'`, `offText = 'OFF'`, `dotSize = 12`. |
+| `ui/on_screen_key.dart` | Constants `keycap` (`Space` between two no-break spaces), `releasedBefore`, `releasedAfter`, `pressedBefore`, `pressedAfter`, `releasedCaption`, `pressedCaption` (the plain texts), `captionFontSize = 18`, `captionWidthFactor = 0.72`. `_caption(context, pressed)` fits and builds the one `Text.rich`. |
+| `compose/guide_emphasis.dart` (new, pure Dart) | `GuideLinePart(text, {bold})`, `guideBoldPhrases(step)`, `guideLineParts(step)`. Imports only `guide_step.dart`. |
+| `ui/guide_panel.dart` | The Guide_Line `Text` becomes `Text.rich` of `guideLineParts(step)`; bold runs carry only `fontWeight: w700`. |
+| `ui/candidate_list.dart` | `CandidateList({candidates, onChoose, chosen})`, `spokenTag = '✓ SPOKEN'`, the traversal group, the Enter handler and the private `_SpokenTag`. |
+| `ui/key_screen_state.dart` | `final int? chosenCandidate` (asserted in `1..candidates.length`), `copyWith(chosenCandidate:)` with the `_unset` sentinel; `initial()` sets `lettersVisible: true`. |
+| `ui/key_screen_controller.dart` | `choose(n)`: after the range check, `state = state.copyWith(chosenCandidate: n)`; `_send` and the Sentence-changed branch of `_publish` pass `chosenCandidate: null`. |
+| `ui/key_screen.dart` | Passes `guideOn`, `lettersOn` and `chosen`; puts the guide above the Sentence_Card; adds 16 px after the Action_Bar in the Narrow_Layout. |
+| `ui/sounder_colors.dart`, `ui/sounder_glow.dart` | `ghostTint` and the new pairs below; `GlowSpec.color` and `SounderGlow.expand`. |
+
+### Colours, pairs and glow
+
+| Item | Value | Check |
+| --- | --- | --- |
+| Ghost_Tint | #27393D = Ghost-light 18 % over Night | `expand_style_test.dart` recomputes the blend |
+| Text pair `Night on Pumpkin` | #14101F on #FF9B54 | 8.96:1 |
+| Text pair `Text on Ghost tint` | #F4F0FF on #27393D | 10.79:1 |
+| Graphic pair `Ghost-light border and dot on Ghost tint` | #7CF5C8 on #27393D | 9.06:1 |
+| Graphic pair `Ghost-light hover outline on Raised` | #7CF5C8 on #2A2340 | 11.15:1 |
+| Hover and pressed labels | Text on Raised, Text on Panel | 13.27:1, 15.06:1 (already registered) |
+| Speak_Hover (V29) | #B8FBE2 under Text-on-ghost-light #0E2A21 | 13.07:1, pair `Text-on-ghost-light on Speak hover` |
+| Expand_Hover (V29) | #FFB98A under Night #14101F | 11.18:1, pair `Night on Expand hover` |
+| `✓ SPOKEN` tag | Text-on-ghost-light on Ghost-light | 11.48:1 (already registered) |
+| `SounderGlow.expand` | Pumpkin, alpha 0.30, blur 16 | `tintAt(32)` about 0.0002 |
+
+### Algorithms
+
+Guide emphasis, for a step with text `t` and phrases `p1 … pk` (`guideBoldPhrases`):
+
+```
+cursor ← (step is GuideHint(word)) ? len("Hmm, that was " + word) : 0
+plainFrom ← 0; parts ← []
+for p in p1 … pk:
+    at ← t.indexOf(p, cursor); if at < 0: continue
+    if at > plainFrom: parts.add(plain t[plainFrom:at])
+    parts.add(bold p); cursor ← plainFrom ← at + len(p)
+if plainFrom < len(t): parts.add(plain t[plainFrom:])
+```
+
+Postcondition: joining `parts` gives `t`; the bold runs are `p1 … pk` in order; no run is empty; a hint word lies in the first, plain run.
+
+Label fit: see `fittedSpanSize` above. Postcondition: the returned size has a measured width of at most `maxWidth`, unless it is the eighth try or 1. The Action_Bar and the key measure under the style the `Text` will use; for the key that includes the inherited `DefaultTextStyle`, which adds letter spacing 0.25.
+
+Chosen mark (controller):
+
+```
+choose(n):  if n is out of range: return; state.chosen ← n; speak(candidates[n − 1]) …
+_publish(): if the Sentence changed: state.chosen ← null (with the narrowed list)
+_send(…):   on an applied reply: state.candidates ← valid; state.chosen ← null
+```
+
+Invariant: `chosen` is null or in `1..candidates.length` (asserted in `KeyScreenState`).
+
+### Correctness properties
+
+- **Property 19: One row, one line (V19).** At 320, 1024 and 1920 px, with Expand enabled or disabled, Expand, Undo and Clear have the same top, widths 1.4 : 1 : 1, 12 px gaps and at least 64 by 64, and every Action_Bar and Header label is one line, not clipped, inside its button; with the bundled Inter the Expand label stays 24 px. Validates REQ-LOOK-28, REQ-LOOK-32.
+- **Property 20: State looks (V20).** For every style variant: rest gives its own fill and label; hovered gives Raised and Text (Speak: #B8FBE2 and Text-on-ghost-light; enabled Expand: #FFB98A and Night, V29) and a Ghost-light outline (2 px, 3 px on the Chosen_Candidate); pressed gives Panel, Text and the outline; focused gives the 3 px outside ring, also while hovered or pressed; disabled keeps rest; hovered and pressed labels are registered pairs at 7:1 or more. Validates REQ-LOOK-33.
+- **Property 21: Order and startup (V21, V23).** The Guide_Panel is above the Sentence_Card in both layouts, the Letters_Panel is shown at startup, and the key and the buttons keep their rects while the expansion area and the Letters_Panel change. Validates REQ-LOOK-34, REQ-LOOKAMEND-12.
+- **Property 22: Toggles (V22, V30).** Each Header_Toggle shows the ON or OFF look of its state and has one button node labelled `Guide` or `Letters` with toggled equal to the state; Guide while ON closes the Guide_Panel, stores Guide_Seen once and leaves Space keying, and Guide while OFF opens it again. Validates REQ-LOOK-35.
+- **Property 23: Emphasis is styling only (V24).** For all Guide_Steps, the parts join to `guideLineText(step)`, the bold parts are exactly the step's phrases in order, and a hint word is never bold; the rendered semantics label equals `guideLineText(step)`. Validates REQ-LOOK-36.
+- **Property 24: Key_Hint (V26).** At 320, 1024 and 1920 px, released and pressed, the key's caption is one `Text` whose plain text is the matching constant, with a bold stroked keycap, no wider than `0.72 × Key_Diameter` and inside the key, and the key's semantics are `Morse key` with `released` or `pressed`. Validates REQ-LOOK-37.
+- **Property 25: Expand look (V25).** Enabled: Pumpkin fill, Night label, no border, exactly the `SounderGlow.expand` shadow, opacity 1. Disabled: transparent, 2 px Text border, no glow, opacity 0.5. Validates REQ-LOOK-38, REQ-LOOKAMEND-10.
+- **Property 26: One chosen card (V27).** After a choice by click, number key or Enter, exactly that card has the chosen look, tag and selected state; it stays through idle frames and other controls, and is cleared by a changed Sentence or a new Candidate_List. Validates REQ-LOOK-40.
+- **Property 27: Candidate keys (V28).** From Candidate 1, Tab reaches 2, 3 and 4 and then leaves the list; Shift+Tab goes back; Enter on a focused Candidate speaks exactly that Candidate once (repeat and key-up do nothing); Enter with focus on the root or on Undo speaks the typed text; Space with a Candidate focused presses the Morse key and chooses nothing. Validates REQ-LOOK-41.
+
+### Error handling
+
+- A label that does not fit after 8 tries is drawn at the last tried size on one line; the button keeps its minimum size. This needs a bar narrower than any supported width.
+- The text scaler applies to the measurement (`MediaQuery.textScalerOf`), so a larger system text size shrinks the fitted size instead of wrapping.
+- Speech failure after a choice: the Fallback_View shows the Candidate as before, and the card stays marked, because the user did choose it.
+
+### Testing (amendment 2)
+
+New test files, all required: `action_row_test.dart` (Property 19), `button_states_test.dart` (Property 20), `header_toggle_test.dart` (Properties 21 and 22), `guide_emphasis_test.dart` (Property 23, `kiri_check` seed 936001, 200 cases), `key_hint_test.dart` (Property 24), `expand_style_test.dart` (Property 25) and `chosen_candidate_test.dart` (Properties 26 and 27). The Property 21 layout order is checked by the changed `layout_test.dart` (change H). No `pumpAndSettle`; every description starts with its requirement IDs.
+
+### Change H (existing tests, amendment 2)
+
+Only lines that asserted a behaviour replaced by V21, V23 or V26. Line numbers are those of HEAD 5d4cd2d.
+
+**`app/test/key_screen_test.dart`** (V26: the caption is now a `Text.rich` with a longer text)
+
+| Line | Before | After |
+| --- | --- | --- |
+| 142 | `return text.data ?? '';` (in `keyLabel`) | `return text.data ?? text.textSpan!.toPlainText();` |
+| 384, 423, 475, 481, 502, 518, 526, 830 | `expect(h.keyLabel, 'Pressed');` | `expect(h.keyLabel, OnScreenKey.pressedCaption);` |
+
+**`app/test/layout_test.dart`** (V21: guide above the card; V23: Letters_Panel shown at startup)
+
+| Line | Before | After |
+| --- | --- | --- |
+| 215–217 | doc: "… starts an Expand … and opens the Letters_Panel …" | doc: "… starts an Expand …; the Letters_Panel is shown from startup (V23) …" |
+| 224 | `await h.tapButton('Letters');` before `expect(h.state.lettersVisible, isTrue);` | removed; the `expect` stays |
+| 231–233 | description "… a right column (Sentence_Card, Guide_Panel, …)" | "REQ-LOOK-6, REQ-LOOK-34, … a right column (Guide_Panel, Sentence_Card, …)" |
+| 266 | `expect(card.top, moreOrLessEquals(key.top));` | `final guide = h.rectOf(find.byType(GuidePanel));` and `expect(guide.top, moreOrLessEquals(key.top));` |
+| 268–269 | right-column order `SentenceCard`, `GuidePanel` | `GuidePanel`, `SentenceCard` |
+| 289–292 | description "… Header, Sentence_Card, Guide_Panel, …" | "REQ-LOOK-7, REQ-LOOK-34, … Header, Guide_Panel, Sentence_Card, …" |
+| 298–299 | narrow order `SentenceCard`, `GuidePanel` | `GuidePanel`, `SentenceCard` |
+| 426–428 | `// Letters_Panel.`, one tap, `findsOneWidget`, `expectUnmoved('when the Letters_Panel appeared')` | a first tap, `findsNothing` and `expectUnmoved('when the Letters_Panel was hidden')`, then the original tap, `findsOneWidget` and `expectUnmoved('when the Letters_Panel appeared')` |
+| 458 | `await h.tapButton('Letters');` before the Failure_Message order check | removed (the panel is already shown) |
+| 725 | `await h.tapButton('Letters');` in the audited state `Letters_Panel open` | removed (the panel is already shown) |
+
+**`app/test/guide_panel_test.dart`** (V23)
+
+| Line | Before | After |
+| --- | --- | --- |
+| 364 | `await h.tapButton('Letters');` before `expect(find.byType(LettersPanel), findsOneWidget);` | removed; the `expect` stays |
+| 287, 289, 290 (V30) | `// While shown, the Guide_Button keeps it shown.`, `expect(h.guideShown, isTrue);`, `expect(h.guide.markSeenCalls, 1);` | `// While shown, the Guide_Button closes it like Skip guide (V30).`, `expect(h.guideShown, isFalse);`, `expect(h.guide.markSeenCalls, 2);` |
+
+**`app/test/button_states_test.dart`** (added by amendment 2, changed by V29): the hover test now expects `(speakHover, onGhostLight)` for Speak and `(expandHover, night)` for the enabled Expand instead of `(raised, text)`; every other variant is unchanged. Two tests are added (the hover colours and pairs, and a mouse over Speak and Expand).
+
+Not changed: `action_bar_test.dart` (labels stay the direct `Text` child and the rest colours are unchanged), `focus_ring_test.dart` (the new `ScreenHeader` parameters have defaults; the rings are unchanged), `glow_test.dart` (`SounderGlow.all` unchanged), `colors_test.dart`, `contrast_audit_test.dart`, `expansion_screen_test.dart`, `source_rules_test.dart`, `look_source_rules_test.dart` and every other file. The REQ-GUIDE-6 assertion "While shown, the Guide_Button keeps it shown" was kept by amendment 2 and is changed by V30 (row above).
+
+### Replaced and amended requirements (amendment 2)
+
+| Requirement | Current rule (summary) | Change |
+| --- | --- | --- |
+| first-run-guide REQ-GUIDE-6 | The Guide_Button shows the panel; while it is shown it stays shown | Guide while shown closes it exactly like Skip guide and stores Guide_Seen (V30). |
+| first-run-guide REQ-LETTERS-1 / D6 | Letters_Panel hidden until the Letters_Button is pressed | Shown at startup; the button still toggles it and nothing is stored (V23). |
+| key-screen D8 / REQ-SPEAK-1 | Enter is always a Speak_Action; no focused control activates | Kept, except that Enter on a focused Candidate chooses it (V28, requested). |
+| shorthand-expansion REQ-CHOICE-3 | A Candidate is chosen by its button or its number key | Also by Enter on the focused Candidate (V28). |
+| visual-identity REQ-LOOK-12, 13, 15, 22, 28 | Equal-width row that wraps below 360 px; outline Expand; link-style Guide and Letters; `FittedBox` labels | One 1.4 : 1 : 1 row; Pumpkin Expand while enabled; Header_Toggles; fitted label sizes (V19, V22, V25). |
+| visual-identity REQ-LOOK-10, 11 | Captions `Tap for a dot` / `Hold for a dash` and `Pressed` | Key_Hint (V26). |
+| visual-identity REQ-LOOK-26 | Controller and state files unchanged | One state field with its set and clear; `initial()` shows the Letters_Panel (V23, V27). |
 
 ## Dependencies
 

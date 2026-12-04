@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../input/pointer_adapter.dart';
+import 'label_fit.dart';
 import 'sounder_colors.dart';
 import 'sounder_glow.dart';
 import 'sounder_type.dart';
@@ -12,10 +13,13 @@ import 'sounder_type.dart';
 /// the circle (visual-identity V4).
 ///
 /// Released: radial Raised-to-Panel fill, 3 px Ghost-light border, soft
-/// glow and the caption [releasedCaption]. Pressed: Ghost-light fill, 5 px
-/// border, strong glow and the caption [pressedCaption] in Text-on-ghost-
-/// light, so the state does not depend on colour alone. No ink, splash or
-/// animation.
+/// glow and the Key_Hint [releasedCaption] (`Press` + a `Space` keycap +
+/// `or tap here` / `quick = dot · hold = dash`). Pressed: Ghost-light
+/// fill, 5 px border, strong glow and the Key_Hint [pressedCaption]
+/// (`Pressed` / `Release` + keycap + `to finish the symbol`) in
+/// Text-on-ghost-light, so the state does not depend on colour alone. The
+/// key's semantics (`Morse key`, `pressed` or `released`) do not change. No
+/// ink, splash or animation. REQ-LOOK-37.
 /// REQ-KEY-3, REQ-KEY-8, REQ-A11Y-1, REQ-A11Y-2, REQ-A11Y-5, REQ-KEY-12,
 /// REQ-LOOK-10, REQ-LOOK-11, REQ-LOOK-27, REQ-LOOKAMEND-3, REQ-LOOKAMEND-4.
 class OnScreenKey extends StatefulWidget {
@@ -31,11 +35,39 @@ class OnScreenKey extends StatefulWidget {
   /// The minimum height of the key in logical pixels. REQ-A11Y-2.
   static const double minHeight = 160;
 
-  /// The caption while the key is pressed. REQ-A11Y-5, REQ-LOOKAMEND-4.
-  static const String pressedCaption = 'Pressed';
+  /// The keycap text inside the Key_Hint: Space padded with a no-break
+  /// space on each side, so the keycap outline clears the letters.
+  /// REQ-LOOK-37.
+  static const String keycap = '\u00A0Space\u00A0';
 
-  /// The caption while the key is released. REQ-LOOK-10, REQ-LOOKAMEND-4.
-  static const String releasedCaption = 'Tap for a dot\nHold for a dash';
+  /// Released Key_Hint before the keycap. REQ-LOOK-37.
+  static const String releasedBefore = 'Press ';
+
+  /// Released Key_Hint after the keycap; the line break stands for the
+  /// first � separator of the requested text. REQ-LOOK-37.
+  static const String releasedAfter =
+      ' or tap here\nquick = dot \u00B7 hold = dash';
+
+  /// Pressed Key_Hint before the keycap. REQ-LOOK-37.
+  static const String pressedBefore = 'Pressed\nRelease ';
+
+  /// Pressed Key_Hint after the keycap. REQ-LOOK-37.
+  static const String pressedAfter = ' to finish\nthe symbol';
+
+  /// The caption while the key is pressed, as plain text. REQ-A11Y-5,
+  /// REQ-LOOKAMEND-4, REQ-LOOK-37.
+  static const String pressedCaption = '$pressedBefore$keycap$pressedAfter';
+
+  /// The caption while the key is released, as plain text. REQ-LOOK-10,
+  /// REQ-LOOKAMEND-4, REQ-LOOK-37.
+  static const String releasedCaption = '$releasedBefore$keycap$releasedAfter';
+
+  /// Key_Hint font size before any scale-down. REQ-LOOK-37.
+  static const double captionFontSize = 18;
+
+  /// Width of the Key_Hint box as a share of the diameter; the hint scales
+  /// down on its lines to fit it. REQ-LOOK-37.
+  static const double captionWidthFactor = 0.72;
 
   /// Whether the Live_Decoder reports the switch as pressed. REQ-KEY-8.
   final bool isPressed;
@@ -85,6 +117,58 @@ class _OnScreenKeyState extends State<OnScreenKey> {
     ),
   );
 
+  /// The Key_Hint (V26): one `Text.rich` whose plain text is
+  /// [OnScreenKey.releasedCaption] or [OnScreenKey.pressedCaption], with
+  /// `Space` drawn as a keycap: bold, inside a 2 px rounded outline in the
+  /// caption colour (a stroked `TextStyle.background`), so the key keeps
+  /// exactly one `Text` and one `DecoratedBox` (V1). REQ-LOOK-10,
+  /// REQ-LOOK-11, REQ-LOOK-27, REQ-LOOK-37.
+  Widget _caption(BuildContext context, bool pressed) {
+    final scaler = MediaQuery.textScalerOf(context);
+    // Measured under the inherited DefaultTextStyle, as `Text` draws it.
+    final inherited = DefaultTextStyle.of(context).style;
+    final size = fittedSpanSize(
+      spanAt: (s) =>
+          TextSpan(style: inherited, children: [_captionSpan(pressed, s)]),
+      size: OnScreenKey.captionFontSize,
+      maxWidth: OnScreenKey.captionWidthFactor * widget.diameter,
+      textScaler: scaler,
+    );
+    return Text.rich(_captionSpan(pressed, size), textAlign: TextAlign.center);
+  }
+
+  /// The Key_Hint span at font [size]: Inter 600 in the caption colour with
+  /// line height 1.35, and the bold stroked keycap. REQ-LOOK-37.
+  static TextSpan _captionSpan(bool pressed, double size) {
+    final color = pressed ? SounderColors.onGhostLight : SounderColors.text;
+    final keycapStyle = TextStyle(
+      fontWeight: FontWeight.w700,
+      background: Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeJoin = StrokeJoin.round,
+    );
+    return TextSpan(
+      style: SounderType.body(
+        size,
+        FontWeight.w600,
+        color,
+      ).copyWith(height: 1.35),
+      children: [
+        TextSpan(
+          text: pressed
+              ? OnScreenKey.pressedBefore
+              : OnScreenKey.releasedBefore,
+        ),
+        TextSpan(text: OnScreenKey.keycap, style: keycapStyle),
+        TextSpan(
+          text: pressed ? OnScreenKey.pressedAfter : OnScreenKey.releasedAfter,
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final pressed = widget.isPressed;
@@ -110,17 +194,7 @@ class _OnScreenKeyState extends State<OnScreenKey> {
             decoration: decoration,
             child: Align(
               alignment: const Alignment(0, 0.55),
-              child: Text(
-                pressed
-                    ? OnScreenKey.pressedCaption
-                    : OnScreenKey.releasedCaption,
-                textAlign: TextAlign.center,
-                style: SounderType.body(
-                  22,
-                  FontWeight.w600,
-                  pressed ? SounderColors.onGhostLight : SounderColors.text,
-                ),
-              ),
+              child: _caption(context, pressed),
             ),
           ),
         ),

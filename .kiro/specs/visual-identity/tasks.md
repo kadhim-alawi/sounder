@@ -339,21 +339,22 @@ Standing rules for every task:
 
 Two bugs seen in a real browser: the Expand label wrapped to `Expan` / `d` in the 420 px left column (V17), and the Word_Code_Shapes ran together with the last word's code squeezed (V18). Extra rules for tasks 11 to 15: change no behaviour, no Guide_Step logic, nothing under `packages/morse_core/` or `worker/`, and no existing test file (change G). New tests go in new files only. If an existing test fails, stop and ask the user (REQ-LOOKTEST-11).
 
-- [ ] 11. Keep the Action_Bar and Header labels on one line
-  - [ ] 11.1 Create `app/lib/ui/button_label.dart`
+- [x] 11. Keep the Action_Bar and Header labels on one line (superseded by task 16, V19: not built)
+  - Amendment 2 replaces the `ButtonLabel`/`FittedBox` plan with fitted label sizes, because `action_bar_test.dart` reads each label as the direct `Text` child of its button. Do not create `button_label.dart` or `button_label_test.dart`; `action_row_test.dart` (task 16.3) covers REQ-LOOK-28.
+  - [x] 11.1 (superseded by task 16.1, not built) Create `app/lib/ui/button_label.dart`
     - `class ButtonLabel extends StatelessWidget` with `const ButtonLabel(this.text, {super.key})`; build returns `FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1, softWrap: false))`
     - The `Text` sets no style, so the button's `DefaultTextStyle` from its style variant applies unchanged; no change to `sounder_button_style.dart`
     - Doc comment cites REQ-LOOK-28 and V17
     - _Requirements: REQ-LOOK-28, REQ-LOOK-13_
 
-  - [ ] 11.2 Use `ButtonLabel` in `app/lib/ui/action_bar.dart` and `app/lib/ui/screen_header.dart`
+  - [x] 11.2 (superseded by tasks 16.2 and 18.1, not built) Use `ButtonLabel` in `app/lib/ui/action_bar.dart` and `app/lib/ui/screen_header.dart`
     - `action_bar.dart`: replace `const Text('Speak')`, `const Text('Expand')`, `const Text('Undo')`, `const Text('Clear')` with `const ButtonLabel('Speak')` and so on; keep `speakHeight`, `gap`, `speakRowGap`, `equalRowMinWidth`, the `Opacity`, the styles, the callbacks and the `Row`/`Wrap` switch unchanged
     - `screen_header.dart`: replace `const Text('Guide')` and `const Text('Letters')` with `const ButtonLabel('Guide')` and `const ButtonLabel('Letters')`; nothing else changes
     - Every button stays a `FilledButton` (V1); do not change Candidates, Skip guide or Close
     - Add REQ-LOOK-28 to the doc comments of both widgets
     - _Requirements: REQ-LOOK-28, REQ-LOOK-12, REQ-LOOK-13, REQ-LOOK-15_
 
-  - [ ] 11.3 Write the button label widget test in new file `app/test/button_label_test.dart` (required)
+  - [x] 11.3 (superseded by task 16.3, not built) Write the button label widget test in new file `app/test/button_label_test.dart` (required)
     - Pump the Key_Screen with `pumpLayoutScreen` from `layout_test.dart` at 320, 1024 and 1920 px; no `pumpAndSettle`
     - For each of Speak, Expand, Undo, Clear, Guide and Letters: the `Text` inside `find.widgetWithText(FilledButton, label)` has `maxLines == 1` and `softWrap == false` and a `FittedBox` ancestor with `fit == BoxFit.scaleDown` inside the button
     - Its `RenderParagraph` is one line: `didExceedMaxLines` is false and `textSize.height` equals a `TextPainter` of the same `text` and `textScaler` laid out at infinite width (dispose it)
@@ -362,8 +363,8 @@ Two bugs seen in a real browser: the Expand label wrapped to `Expan` / `d` in th
     - **Property 16: Button labels stay on one line**
     - **Validates: Requirements REQ-LOOK-28, REQ-LOOKTEST-14**
 
-- [ ] 12. Add the pure Sentence word spacing
-  - [ ] 12.1 Create `app/lib/compose/sentence_word_spacing.dart`
+- [x] 12. Add the pure Sentence word spacing
+  - [x] 12.1 Create `app/lib/compose/sentence_word_spacing.dart`
     - `minCodeGap = 12`, `spacingTolerance = 1e-6`, `maxSpacingPasses = 3`, `codeUnitFor(fontSize) => 0.12 * fontSize`
     - `WordSlot(index, line, left, right, bottom, codeWidth)` with `centre`, and `CodeSlot(index, line, left, right)`
     - `placeCode`, `placeSlots`, `spacingDeficit`, `spacingBound` and `sentenceWordSpacing({slotsAt, bound})` exactly as in the design section "Computing the Sentence word spacing"; `bound` is called at most once and only after 3 passes without reaching a zero deficit
@@ -371,7 +372,7 @@ Two bugs seen in a real browser: the Expand label wrapped to `Expan` / `d` in th
     - Doc comments cite REQ-LOOK-29, REQ-LOOK-30 and state the postconditions, loop invariant and termination bound
     - _Requirements: REQ-LOOK-29, REQ-LOOK-30_
 
-  - [ ] 12.2 Write the property test in new file `app/test/sentence_word_spacing_test.dart` (required)
+  - [x] 12.2 Write the property test in new file `app/test/sentence_word_spacing_test.dart` (required)
     - `kiri_check`, fixed seed, at least 100 cases; generators: word lists of 0 to 12 words with glyph widths 5 to 120 px, code widths 0 to the line width, some words without codes; space widths 5 to 40 px; line widths 120 to 900 px
     - A pure test model of start-aligned greedy line breaking (`s` added to each space) builds the `WordSlot`s for `slotsAt(s)` and for the one-line `bound`; count the `slotsAt` calls
     - Check: `s >= 0`; `s <= spacingBound(oneLine)`; at `s` every placed slot keeps its code width and lies inside `[0, lineWidth]`; consecutive same-line slots are at least `minCodeGap − spacingTolerance` apart; `s == 0` when the layout at 0 has no deficit; at most `maxSpacingPasses` calls to `slotsAt`
@@ -379,20 +380,20 @@ Two bugs seen in a real browser: the Expand label wrapped to `Expan` / `d` in th
     - **Property 18: Sentence word spacing postcondition**
     - **Validates: Requirements REQ-LOOK-29, REQ-LOOK-30, REQ-LOOKTEST-14**
 
-- [ ] 13. Draw the word codes at the normal size with computed spacing
-  - [ ] 13.1 Add `wordSpacing` to `app/lib/ui/sentence_display.dart`
+- [x] 13. Draw the word codes at the normal size with computed spacing
+  - [x] 13.1 Add `wordSpacing` to `app/lib/ui/sentence_display.dart`
     - Optional constructor parameter `this.wordSpacing = 0` and `static TextStyle textStyle(double fontSize, double lineHeight, {double wordSpacing = 0})`
     - When `wordSpacing` is 0 the style is exactly the current one (no `wordSpacing` set); otherwise `copyWith(wordSpacing: wordSpacing)`
     - Still exactly one `Text`, the same semantics, `softWrap: true`, no `maxLines`, no `overflow`; the Fallback_View call `SentenceDisplay(sentence: sentence, fontSize: textFontSize)` stays as it is
     - _Requirements: REQ-LOOK-31, REQ-LOOK-27, REQ-LOOK-24_
 
-  - [ ] 13.2 Create `app/lib/ui/sentence_code_layout.dart`
+  - [x] 13.2 Create `app/lib/ui/sentence_code_layout.dart`
     - `WordCodeRect(word, spans, rect, unit)`, `wordSlots(painter, words, fontSize, lineWidth)`, `wordCodeRects(painter, words, fontSize, width)` and `sentenceWordSpacingFor({text, styleAt, textScaler, textDirection, textHeightBehavior, words, fontSize, width})` as in the design sections "Painting word codes under the Sentence" and "Computing the Sentence word spacing"
     - Line index from `computeLineMetrics()`: the first line whose running bottom is below the box centre; skip null codes, zero-width codes, codes wider than the line and words with more than one box
     - Every `TextPainter` created here is disposed; empty text gives spacing 0
     - _Requirements: REQ-LOOK-17, REQ-LOOK-29, REQ-LOOK-30_
 
-  - [ ] 13.3 Update `app/lib/ui/sentence_card.dart`
+  - [x] 13.3 Update `app/lib/ui/sentence_card.dart`
     - Wrap the `Stack` in a `LayoutBuilder`; `width = constraints.maxWidth`; build `styleAt(s)` exactly as the current style (DefaultTextStyle merge, bold text) with `SentenceDisplay.textStyle(fontSize, lineHeight, wordSpacing: s)`; compute `spacing = sentenceWordSpacingFor(...)`
     - Pass `wordSpacing: spacing` to `SentenceDisplay`, and `style: styleAt(spacing)` and `wordSpacing: spacing` to `WordCodePainter`
     - `WordCodePainter`: add `final double wordSpacing` (optional, default 0); `shouldRepaint` also true when `wordSpacing` differs and still false for equal inputs; keep `words` and `textPainter()`
@@ -400,7 +401,7 @@ Two bugs seen in a real browser: the Expand label wrapped to `Expan` / `d` in th
     - Keep the Empty_Hint, the `Visibility`, the `ExcludeSemantics` and the card decoration unchanged
     - _Requirements: REQ-LOOK-17, REQ-LOOK-25, REQ-LOOK-29, REQ-LOOK-30_
 
-  - [ ] 13.4 Write the sentence spacing widget test in new file `app/test/sentence_spacing_test.dart` (required)
+  - [x] 13.4 Write the sentence spacing widget test in new file `app/test/sentence_spacing_test.dart` (required)
     - Pump `SentenceCard` with the Sentence `I W S W P` at card width 508 px with font size 52 (Wide_Layout at 1024 px) and at card width 288 px with font size 36 (Narrow_Layout at 320 px); no `pumpAndSettle`
     - Read the `WordCodePainter`, lay out `painter.textPainter()` at the painter's width, call `wordCodeRects`: 5 rects, each `wordWidth(letterCodes) × 0.12 × fontSize` wide and inside `[0, width]`; consecutive rects with the same `top` are at least `minCodeGap − spacingTolerance` apart
     - `SentenceDisplay.wordSpacing` equals `WordCodePainter.wordSpacing`; a pumped `FallbackView` has a `SentenceDisplay` with `wordSpacing == 0`
@@ -409,18 +410,86 @@ Two bugs seen in a real browser: the Expand label wrapped to `Expan` / `d` in th
     - **Property 17: Word codes at the normal size, at least 12 px apart (widget part)**
     - **Validates: Requirements REQ-LOOK-17, REQ-LOOK-29, REQ-LOOK-30, REQ-LOOK-31, REQ-LOOKTEST-14**
 
-- [ ] 14. Record change G in `.kiro/evidence/LOG.md`
+- [x] 14. Record change G in `.kiro/evidence/LOG.md`
   - One entry: the browser fixes V17 and V18 changed no existing test file (change G), list the three new test files, and note any change the user approved under the stop-and-ask rule
   - _Requirements: REQ-LOOKTEST-10, REQ-LOOKTEST-11_
 
-- [ ] 15. Final checkpoint: browser fixes
+- [x] 15. Final checkpoint: browser fixes (done 2026-12-04: `flutter test` 603 passed, 0 failed, 0 skipped; `dart test` 278 passed; `npm test` 212 passed; no change under `packages/morse_core`, `worker`, `.github`, `app/pubspec.yaml`, `app/lib/input`, `app/lib/net`, `app/lib/store` or `guide_step.dart`; tasks 12 and 13 changed no existing test file)
   - Run `cd app && flutter test` and report the pass, fail and skip counts
-  - Confirm `glow_test.dart`, `sentence_card_test.dart`, `action_bar_test.dart`, `painter_repaint_test.dart`, `layout_test.dart`, `source_rules_test.dart` and every other existing test pass, and that `button_label_test.dart`, `sentence_spacing_test.dart` and `sentence_word_spacing_test.dart` pass
-  - Run `git status -- app/test` and `git diff --stat -- app/test` and confirm no existing test file changed (only the three new files are untracked)
-  - Run `git status -- packages/morse_core worker .github/workflows/deploy.yml app/pubspec.yaml app/lib/ui/key_screen_controller.dart app/lib/ui/key_screen_state.dart app/lib/input app/lib/net app/lib/store app/lib/compose/guide_step.dart` and confirm no change
+  - Confirm `glow_test.dart`, `sentence_card_test.dart`, `action_bar_test.dart`, `painter_repaint_test.dart`, `layout_test.dart`, `source_rules_test.dart` and every other existing test pass, and that `action_row_test.dart` (task 16.3), `sentence_spacing_test.dart` and `sentence_word_spacing_test.dart` pass
+  - Run `git status -- app/test` and `git diff --stat -- app/test` and confirm that tasks 12 and 13 changed no existing test file beyond change H of amendment 2 (`key_screen_test.dart`, `layout_test.dart`, `guide_panel_test.dart`); only `sentence_spacing_test.dart` and `sentence_word_spacing_test.dart` are new from tasks 12 and 13
+  - Run `git status -- packages/morse_core worker .github/workflows/deploy.yml app/pubspec.yaml app/lib/input app/lib/net app/lib/store app/lib/compose/guide_step.dart` and confirm no change
   - If any existing test fails or seems to need an edit, stop and ask the user before changing it
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: REQ-LOOK-26, REQ-LOOKTEST-10, REQ-LOOKTEST-11, REQ-LOOKTEST-12, REQ-LOOKTEST-14_
+
+### Browser UI fixes, amendment 2 (V19 to V28)
+
+Ten fixes the user asked for after a second browser check. Rules: no file under `packages/morse_core/` or `worker/` changes and no package is added; every other existing behaviour stays; existing tests change only as change H lists (design section "Change H"); any other existing-test change needs the user's approval first (REQ-LOOKTEST-11). New tests go in new files.
+
+- [x] 16. One Action_Bar row at 1.4 : 1 : 1 with one-line labels (item 1, V19)
+  - [x] 16.1 Create `app/lib/ui/label_fit.dart` with `fittedSpanSize` and `fittedLabelSize` (TextPainter measure, at most 8 tries, every painter disposed; no `Color(0x` literal)
+    - _Requirements: REQ-LOOK-28, REQ-LOOK-32_
+  - [x] 16.2 Rewrite `app/lib/ui/action_bar.dart`: one `Row` at every width with flex 14 : 10 : 10, 12 px gaps, 8 px horizontal padding for Expand, Undo and Clear, `equalRowMinWidth = 0`; each label `Text(label, maxLines: 1, softWrap: false)` as the button's direct child at its fitted size (24, or 28 for Speak)
+    - _Requirements: REQ-LOOK-12, REQ-LOOK-13, REQ-LOOK-28, REQ-LOOK-32_
+  - [x] 16.3 Write `app/test/action_row_test.dart` (required): at 320, 1024 and 1920 px, Expand enabled and disabled, row geometry and one-line, unclipped labels inside their buttons; the same with the bundled Inter loaded, with Expand at 24 px
+    - **Property 19: One row, one line**
+    - **Validates: Requirements REQ-LOOK-28, REQ-LOOK-32, REQ-LOOKTEST-15**
+
+- [x] 17. Hover, pressed and focus states on every button (item 2, V20)
+  - [x] 17.1 In `app/lib/ui/sounder_button_style.dart`, resolve fill, label and side per state in `_base`: hovered Raised + Text + 2 px Ghost-light outline; pressed Panel + Text + outline; focused the 3 px ring (wins); disabled the rest look
+    - _Requirements: REQ-LOOK-13, REQ-LOOK-14, REQ-LOOK-33, REQ-DISABLED-3_
+  - [x] 17.2 Write `app/test/button_states_test.dart` (required): every variant in every state, 7:1 and registered pairs for hovered and pressed labels, and a real mouse hover over Undo
+    - **Property 20: State looks**
+    - **Validates: Requirements REQ-LOOK-33, REQ-LOOKTEST-15**
+
+- [x] 18. Guide above the card, Header_Toggles, Letters at startup (items 3 to 5, V21 to V23)
+  - [x] 18.1 `app/lib/ui/screen_header.dart`: `ScreenHeader(guideOn, lettersOn)` with defaults, and `HeaderToggle` (dot, label, `ON`/`OFF`, `Semantics(toggled:)` merged into the button); `sounderToggleStyle({on})`; Ghost_Tint and the new pairs in `sounder_colors.dart`
+    - _Requirements: REQ-LOOK-1, REQ-LOOK-15, REQ-LOOK-35, REQ-LOOK-39_
+  - [x] 18.2 `app/lib/ui/key_screen.dart`: guide above the Sentence_Card in both layouts, 16 px after the Action_Bar in the Narrow_Layout, pass the toggle states; `KeyScreenState.initial()` sets `lettersVisible: true`
+    - _Requirements: REQ-LOOK-6, REQ-LOOK-7, REQ-LOOK-34, REQ-LOOKAMEND-11, REQ-LOOKAMEND-12_
+  - [x] 18.3 Apply change H to `layout_test.dart` and `guide_panel_test.dart` (only the lines listed) and write `app/test/header_toggle_test.dart` (required): toggle look and semantics ON and OFF, Letters_Panel at startup on a first and a return visit
+    - **Property 21: Order and startup; Property 22: Toggles**
+    - **Validates: Requirements REQ-LOOK-34, REQ-LOOK-35, REQ-LOOKTEST-15, REQ-LOOKTEST-16**
+
+- [x] 19. Bold key actions in the Guide_Line (item 6, V24)
+  - [x] 19.1 Create `app/lib/compose/guide_emphasis.dart` (pure Dart) and draw the Guide_Line as `Text.rich` of `guideLineParts(step)` in `guide_panel.dart`; `guide_step.dart` unchanged
+    - _Requirements: REQ-LOOK-36, REQ-LOOKAMEND-7_
+  - [x] 19.2 Write `app/test/guide_emphasis_test.dart` (required): `kiri_check` property (seed 936001, 200 cases) and widget tests of the bold spans and the semantics label
+    - **Property 23: Emphasis is styling only**
+    - **Validates: Requirements REQ-LOOK-36, REQ-LOOKTEST-15**
+
+- [x] 20. Pumpkin Expand and the Key_Hint (items 7 and 8, V25, V26)
+  - [x] 20.1 `sounderPumpkinStyle()`, `GlowSpec.color`, `SounderGlow.expand` (not in `SounderGlow.all`), the `Night on Pumpkin` pair; the disabled Expand unchanged
+    - _Requirements: REQ-LOOK-4, REQ-LOOK-38, REQ-LOOKAMEND-10_
+  - [x] 20.2 `app/lib/ui/on_screen_key.dart`: the Key_Hint as one `Text.rich` with the stroked bold keycap, fitted to `0.72 × Key_Diameter` under the inherited `DefaultTextStyle`; semantics unchanged
+    - _Requirements: REQ-LOOK-10, REQ-LOOK-11, REQ-LOOK-27, REQ-LOOK-37_
+  - [x] 20.3 Apply change H to `key_screen_test.dart` (only the lines listed) and write `app/test/expand_style_test.dart` and `app/test/key_hint_test.dart` (required)
+    - **Property 24: Key_Hint; Property 25: Expand look**
+    - **Validates: Requirements REQ-LOOK-37, REQ-LOOK-38, REQ-LOOK-39, REQ-LOOKTEST-15, REQ-LOOKTEST-16**
+
+- [x] 21. Chosen_Candidate and Candidate keyboard use (items 9 and 10, V27, V28)
+  - [x] 21.1 `KeyScreenState.chosenCandidate`; `choose(n)` sets it before speech; a changed Sentence or a new Candidate_List clears it
+    - _Requirements: REQ-LOOK-26, REQ-LOOK-40_
+  - [x] 21.2 `app/lib/ui/candidate_list.dart`: chosen look (`sounderCandidateStyle(chosen:)`, `✓ SPOKEN` pill, `selected` semantics), `FocusTraversalGroup` with `OrderedTraversalPolicy`, and the Enter handler above each card
+    - _Requirements: REQ-LOOK-22, REQ-LOOK-40, REQ-LOOK-41, REQ-CHOICE-3_
+  - [x] 21.3 Write `app/test/chosen_candidate_test.dart` (required): click, number key and Enter choices; clearing; fit at 320, 1024 and 1920 px; Tab and Shift+Tab order; Enter on a focused Candidate, on the root and on Undo; Space with a Candidate focused
+    - **Property 26: One chosen card; Property 27: Candidate keys**
+    - **Validates: Requirements REQ-LOOK-40, REQ-LOOK-41, REQ-LOOKTEST-15**
+
+- [x] 23. Follow-up decisions on amendment 2 (V29, V30)
+  - [x] 23.1 `SounderColors.speakHover` #B8FBE2 and `expandHover` #FFB98A with their text pairs; `hoverBackground`/`hoverForeground` in `_base`, set for `sounderPrimaryStyle()` and `sounderPumpkinStyle()`
+    - _Requirements: REQ-LOOK-33, REQ-LOOK-39_
+  - [x] 23.2 `key_screen.dart`: Guide while ON calls `_closeGuide` (Skip guide), else `openGuide`; change H in `guide_panel_test.dart` lines 287, 289, 290; new test in `header_toggle_test.dart`; hover expectations and two tests in `button_states_test.dart`
+    - **Property 20: State looks; Property 22: Toggles**
+    - _Requirements: REQ-LOOK-33, REQ-LOOK-35, REQ-LOOKTEST-16_
+  - [x] 23.3 Run `flutter test`: 591 passed, 0 failed, 0 skipped; record the test changes in `.kiro/evidence/LOG.md`
+
+- [x] 22. Checkpoint and evidence for amendment 2
+  - Run `cd app && flutter test` (586 passed, 0 failed, 0 skipped on 2026-12-04), `cd packages/morse_core && dart test` (278 passed) and `cd worker && npm test` (212 passed)
+  - Confirm `git status -- packages/morse_core worker .github app/pubspec.yaml app/lib/input app/lib/net app/lib/store app/lib/compose/guide_step.dart` shows no change
+  - Record change H in `.kiro/evidence/LOG.md` with each file, line, and assertion before and after
+  - _Requirements: REQ-LOOKTEST-10, REQ-LOOKTEST-12, REQ-LOOKTEST-16_
 
 ## Notes
 
@@ -429,6 +498,7 @@ Two bugs seen in a real browser: the Expand label wrapped to `Expan` / `d` in th
 - REQ-LOOKTEST-13 (walkthrough of the hosted build with screenshots and a network log) needs a deploy and a browser, so it is not a coding task and is not listed here. Do it after deployment.
 - Each task cites requirement IDs; property tasks name their design property number.
 - Tasks 11 to 15 fix the two browser bugs (V17, V18). Their three test tasks (11.3, 12.2, 13.4) are required, not optional, as the user asked, and they add new files only (change G).
+- Tasks 16 to 22 are amendment 2 (V19 to V28). Task 16 supersedes task 11, which is marked done only so it is not built. Their existing-test edits are change H; tasks 12 to 15 add no further existing-test change.
 
 ## Task Dependency Graph
 
@@ -453,7 +523,11 @@ Two bugs seen in a real browser: the Expand label wrapped to `Expan` / `d` in th
     { "id": 15, "tasks": ["11.2", "12.2", "13.2"] },
     { "id": 16, "tasks": ["11.3", "13.3"] },
     { "id": 17, "tasks": ["13.4", "14"] },
-    { "id": 18, "tasks": ["15"] }
+    { "id": 18, "tasks": ["15"] },
+    { "id": 19, "tasks": ["16.1", "17.1", "18.1", "19.1", "20.1", "21.1"] },
+    { "id": 20, "tasks": ["16.2", "18.2", "20.2", "21.2"] },
+    { "id": 21, "tasks": ["16.3", "17.2", "18.3", "19.2", "20.3", "21.3"] },
+    { "id": 22, "tasks": ["22"] }
   ]
 }
 ```

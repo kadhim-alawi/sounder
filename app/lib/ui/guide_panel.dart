@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../compose/guide_emphasis.dart';
 import '../compose/guide_step.dart';
 import 'ghost_mark.dart';
 import 'sounder_button_style.dart';
@@ -13,7 +14,8 @@ import 'target_row.dart';
 /// The bubble holds the `STEP n OF 5` label, the Guide_Control (`Close` in
 /// step 5, `Skip guide` otherwise) and the Guide_Line for [step] at 24 px.
 /// The second row is the [TargetRow] for [matched]. The Guide_Line is a live
-/// region, so a screen reader announces it when its text changes. It never
+/// region, so a screen reader announces it when its text changes. Its key
+/// actions are bold (`guideLineParts`, V24, REQ-LOOK-36). It never
 /// changes or closes by itself; only [onClose] closes it.
 /// REQ-GUIDE-7, REQ-GUIDE-10, REQ-GUIDE-11, REQ-GUIDE-13, REQ-GUIDE-16,
 /// REQ-GUIDE-17, REQ-GUIDE-19, REQ-A11Y-3, REQ-LOOK-14, REQ-LOOK-18,
@@ -109,10 +111,22 @@ class GuidePanel extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
+            // Key actions in bold (V24); the plain text and the semantic
+            // label stay guideLineText(step). REQ-LOOK-36.
             Semantics(
               liveRegion: true,
-              child: Text(
-                guideLineText(step),
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    for (final part in guideLineParts(step))
+                      TextSpan(
+                        text: part.text,
+                        style: part.bold
+                            ? const TextStyle(fontWeight: FontWeight.w700)
+                            : null,
+                      ),
+                  ],
+                ),
                 softWrap: true,
                 style: SounderType.body(
                   lineFontSize,

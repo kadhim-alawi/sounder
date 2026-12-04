@@ -284,10 +284,10 @@ void main() {
       );
       expect(find.widgetWithText(FilledButton, 'Skip guide'), findsOneWidget);
 
-      // While shown, the Guide_Button keeps it shown.
+      // While shown, the Guide_Button closes it like Skip guide (V30).
       await h.tapButton('Guide');
-      expect(h.guideShown, isTrue);
-      expect(h.guide.markSeenCalls, 1);
+      expect(h.guideShown, isFalse);
+      expect(h.guide.markSeenCalls, 2);
     },
   );
 
@@ -361,7 +361,6 @@ void main() {
       final afterE = await h.keyLetter(t, '.');
       expect(h.sentence, 'E');
 
-      await h.tapButton('Letters');
       expect(find.byType(LettersPanel), findsOneWidget);
       expect(h.guideShown, isTrue);
       expect(h.sentence, 'E');

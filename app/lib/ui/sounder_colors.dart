@@ -58,7 +58,8 @@ abstract final class SounderColors {
   /// Text and shapes on [ghostLight]. REQ-LOOK-1.
   static const Color onGhostLight = Color(0xFF0E2A21);
 
-  /// The NEXT marker and ghost cheeks only. REQ-LOOK-1.
+  /// The NEXT marker, the ghost cheeks, and the enabled Expand fill and
+  /// glow. REQ-LOOK-1, REQ-LOOK-38.
   static const Color pumpkin = Color(0xFFFF9B54);
 
   /// Guide speech bubble. REQ-LOOK-1.
@@ -72,6 +73,22 @@ abstract final class SounderColors {
 
   /// Skip guide and Close links in the bubble. REQ-LOOK-1.
   static const Color bubbleLink = Color(0xFF3B3155);
+
+  /// Ghost_Tint: [ghostLight] at 18 % blended over [night] (#27393D), the
+  /// tinted fill of a Header toggle that is ON and of the chosen Candidate.
+  /// A derived colour, not a 15th Palette value; `colors_test.dart` checks
+  /// the blend. REQ-LOOK-1, REQ-LOOK-35, REQ-LOOK-39.
+  static const Color ghostTint = Color(0xFF27393D);
+
+  /// Speak_Hover: the lighter mint fill of Speak while hovered (#B8FBE2),
+  /// under the unchanged [onGhostLight] label (13.07:1). A derived colour
+  /// chosen by the user, not a Palette value. REQ-LOOK-33.
+  static const Color speakHover = Color(0xFFB8FBE2);
+
+  /// Expand_Hover: the lighter orange fill of the enabled Expand while
+  /// hovered (#FFB98A), under the unchanged [night] label (11.18:1). A
+  /// derived colour chosen by the user, not a Palette value. REQ-LOOK-33.
+  static const Color expandHover = Color(0xFFFFB98A);
 
   /// [text] at 0.5 opacity composited over [night] (#84808F, 4.86:1), as
   /// the disabled Expand label is drawn under `Opacity(0.5)`. Stored opaque
@@ -98,6 +115,10 @@ abstract final class SounderColors {
     TextPair('Bubble label on Bubble', bubbleLabel, bubble),
     TextPair('Bubble link on Bubble', bubbleLink, bubble),
     TextPair('Pumpkin on Panel', pumpkin, panel),
+    TextPair('Night on Pumpkin', night, pumpkin),
+    TextPair('Text on Ghost tint', text, ghostTint),
+    TextPair('Text-on-ghost-light on Speak hover', onGhostLight, speakHover),
+    TextPair('Night on Expand hover', night, expandHover),
     TextPair(
       'Text at 0.5 opacity on Night',
       _textHalfOnNight,
@@ -124,5 +145,7 @@ abstract final class SounderColors {
     TextPair('Pumpkin border on Panel', pumpkin, panel),
     TextPair('Control outline on Panel', controlOutline, panel),
     TextPair('Control outline on Night', controlOutline, night),
+    TextPair('Ghost-light border and dot on Ghost tint', ghostLight, ghostTint),
+    TextPair('Ghost-light hover outline on Raised', ghostLight, raised),
   ];
 }

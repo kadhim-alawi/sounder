@@ -32,17 +32,25 @@ final class KeyScreenState {
     this.guideVisible = false,
     this.guideSuccess = false,
     this.lettersVisible = false,
+    this.chosenCandidate,
   }) : assert(candidates.length <= 4, 'REQ-CHOICE-1: at most 4 candidates'),
+       assert(
+         chosenCandidate == null ||
+             (chosenCandidate >= 1 && chosenCandidate <= candidates.length),
+         'REQ-LOOK-40: the chosen number is in the list',
+       ),
        sentence = List<DecodedItem>.unmodifiable(sentence),
        candidates = List<String>.unmodifiable(candidates);
 
   /// The empty start state: no Sentence, no Partial_Sequence, switch
-  /// released, Fallback_View hidden, expansion area idle. REQ-KEY-6.
+  /// released, Fallback_View hidden, expansion area idle, Letters_Panel
+  /// shown (V23). REQ-KEY-6, REQ-LOOK-34.
   factory KeyScreenState.initial() => KeyScreenState(
     sentence: const <DecodedItem>[],
     partialSequence: '',
     isPressed: false,
     fallbackVisible: false,
+    lettersVisible: true,
   );
 
   /// The Sentence, oldest item first. Unmodifiable. REQ-COMPOSE-2,
@@ -88,14 +96,21 @@ final class KeyScreenState {
   /// REQ-GUIDE-12, REQ-GUIDE-6.
   final bool guideSuccess;
 
-  /// Whether the Letters_Panel is shown. Not stored (design D6).
-  /// REQ-LETTERS-1.
+  /// Whether the Letters_Panel is shown. Not stored (design D6); true in
+  /// [KeyScreenState.initial] (V23). REQ-LETTERS-1, REQ-LOOK-34.
   final bool lettersVisible;
+
+  /// The 1-based number of the Chosen_Candidate: the Candidate last chosen
+  /// by click, number key or Enter, or null. Cleared when the Sentence or
+  /// the Candidate_List changes (V27). REQ-LOOK-40.
+  final int? chosenCandidate;
 
   /// Returns a copy with the given fields replaced. Pass
   /// `fallbackCandidate: null` to reset it; omit it to keep the current
   /// value. The guide flags are carried through unchanged unless given.
-  /// REQ-KEY-12, REQ-CHOICE-5, REQ-GUIDE-7, REQ-LETTERS-3.
+  /// [chosenCandidate] works like [fallbackCandidate]: pass `null` to
+  /// clear it, omit it to keep it. REQ-KEY-12, REQ-CHOICE-5, REQ-GUIDE-7,
+  /// REQ-LETTERS-3, REQ-LOOK-40.
   KeyScreenState copyWith({
     List<DecodedItem>? sentence,
     String? partialSequence,
@@ -109,6 +124,7 @@ final class KeyScreenState {
     bool? guideVisible,
     bool? guideSuccess,
     bool? lettersVisible,
+    Object? chosenCandidate = _unset,
   }) => KeyScreenState(
     sentence: sentence ?? this.sentence,
     partialSequence: partialSequence ?? this.partialSequence,
@@ -124,5 +140,8 @@ final class KeyScreenState {
     guideVisible: guideVisible ?? this.guideVisible,
     guideSuccess: guideSuccess ?? this.guideSuccess,
     lettersVisible: lettersVisible ?? this.lettersVisible,
+    chosenCandidate: identical(chosenCandidate, _unset)
+        ? this.chosenCandidate
+        : chosenCandidate as int?,
   );
 }

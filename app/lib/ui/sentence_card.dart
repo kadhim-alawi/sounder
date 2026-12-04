@@ -1,6 +1,3 @@
-import 'dart:math' show min;
-import 'dart:ui' show BoxHeightStyle;
-
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
 import 'package:morse_core/morse_core.dart';
@@ -8,6 +5,7 @@ import 'package:morse_core/morse_core.dart';
 import '../compose/morse_geometry.dart';
 import '../compose/sentence_text.dart';
 import '../compose/sentence_word_codes.dart';
+import 'sentence_code_layout.dart';
 import 'sentence_display.dart';
 import 'sounder_colors.dart';
 import 'sounder_type.dart';
@@ -17,8 +15,14 @@ import 'sounder_type.dart';
 /// decorative Word_Code_Shapes under each word. The Empty_Hint keeps its
 /// space when the Sentence has text, and both the hint and the shapes are
 /// excluded from semantics, so `SentenceDisplay` owns the only Sentence
-/// semantics node. REQ-LOOK-16, REQ-LOOK-17, REQ-LOOK-25 (visual-identity
-/// V12, V13).
+/// semantics node.
+///
+/// The card computes the Sentence_Word_Spacing for its width
+/// (`sentenceWordSpacingFor`) and gives the same `wordSpacing` to the
+/// `SentenceDisplay` `Text` and to the `WordCodePainter`, so both lay out
+/// the same lines and word boxes, and neighbouring codes on a line are at
+/// least 12 px apart (V18). REQ-LOOK-16, REQ-LOOK-17, REQ-LOOK-25,
+/// REQ-LOOK-29, REQ-LOOK-30 (visual-identity V12, V13).
 class SentenceCard extends StatelessWidget {
   /// Creates the Sentence_Card. REQ-LOOK-16.
   const SentenceCard({
@@ -48,15 +52,22 @@ class SentenceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final empty = sentence.isEmpty;
     // The painter uses exactly the style the `Text` in SentenceDisplay
-    // resolves to (DefaultTextStyle merged with its own style), so line
-    // breaks match. REQ-LOOK-17.
+    // resolves to (DefaultTextStyle merged with its own style), with the
+    // same word spacing, so line breaks match. REQ-LOOK-17, REQ-LOOK-30.
     final defaults = DefaultTextStyle.of(context);
-    var style = defaults.style.merge(
-      SentenceDisplay.textStyle(fontSize, lineHeight),
-    );
-    if (MediaQuery.boldTextOf(context)) {
-      style = style.merge(const TextStyle(fontWeight: FontWeight.bold));
+    final bold = MediaQuery.boldTextOf(context);
+    final textScaler = MediaQuery.textScalerOf(context);
+    final textDirection = Directionality.of(context);
+    TextStyle styleAt(double spacing) {
+      var style = defaults.style.merge(
+        SentenceDisplay.textStyle(fontSize, lineHeight, wordSpacing: spacing),
+      );
+      if (bold) {
+        style = style.merge(const TextStyle(fontWeight: FontWeight.bold));
+      }
+      return style;
     }
+
     return DecoratedBox(
       decoration: BoxDecoration(
         color: SounderColors.panel,
@@ -64,46 +75,62 @@ class SentenceCard extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.all(24),
-        child: Stack(
-          children: [
-            Visibility(
-              visible: empty,
-              maintainSize: true,
-              maintainState: true,
-              maintainAnimation: true,
-              child: ExcludeSemantics(
-                child: Text(
-                  emptyHint,
-                  softWrap: true,
-                  style: SounderType.display(
-                    emptyHintFontSize,
-                    FontWeight.w500,
-                    SounderColors.mutedText,
-                  ),
-                ),
-              ),
-            ),
-            SentenceDisplay(
-              sentence: sentence,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final spacing = sentenceWordSpacingFor(
+              text: sentenceText(sentence),
+              styleAt: styleAt,
+              textScaler: textScaler,
+              textDirection: textDirection,
+              textHeightBehavior: defaults.textHeightBehavior,
+              words: sentenceWordCodes(sentence, CodeTable().codes),
               fontSize: fontSize,
-              lineHeight: lineHeight,
-            ),
-            Positioned.fill(
-              child: ExcludeSemantics(
-                child: CustomPaint(
-                  painter: WordCodePainter(
-                    sentence: sentence,
-                    fontSize: fontSize,
-                    style: style,
-                    textScaler: MediaQuery.textScalerOf(context),
-                    textDirection: Directionality.of(context),
-                    textHeightBehavior: defaults.textHeightBehavior,
-                    color: SounderColors.text,
+              width: constraints.maxWidth,
+            );
+            return Stack(
+              children: [
+                Visibility(
+                  visible: empty,
+                  maintainSize: true,
+                  maintainState: true,
+                  maintainAnimation: true,
+                  child: ExcludeSemantics(
+                    child: Text(
+                      emptyHint,
+                      softWrap: true,
+                      style: SounderType.display(
+                        emptyHintFontSize,
+                        FontWeight.w500,
+                        SounderColors.mutedText,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
-          ],
+                SentenceDisplay(
+                  sentence: sentence,
+                  fontSize: fontSize,
+                  lineHeight: lineHeight,
+                  wordSpacing: spacing,
+                ),
+                Positioned.fill(
+                  child: ExcludeSemantics(
+                    child: CustomPaint(
+                      painter: WordCodePainter(
+                        sentence: sentence,
+                        fontSize: fontSize,
+                        style: styleAt(spacing),
+                        wordSpacing: spacing,
+                        textScaler: textScaler,
+                        textDirection: textDirection,
+                        textHeightBehavior: defaults.textHeightBehavior,
+                        color: SounderColors.text,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -113,14 +140,15 @@ class SentenceCard extends StatelessWidget {
 /// Draws the Word_Code_Shapes: each word's letter codes (from
 /// `sentenceWordCodes(sentence, CodeTable().codes)`, read at run time)
 /// centred under the word's glyph box. It lays out a `TextPainter` with the
-/// same text, [style], [textScaler], [textDirection] and width as the
-/// `SentenceDisplay` `Text`, so the line breaks are identical. Words with
-/// an Unknown_Letter_Item or broken across lines get no shapes.
-/// REQ-LOOK-17 (visual-identity V12).
+/// same text, [style] (including the Sentence_Word_Spacing), [textScaler],
+/// [textDirection] and width as the `SentenceDisplay` `Text`, so the line
+/// breaks are identical. Words with an Unknown_Letter_Item, broken across
+/// lines or with a code wider than the line get no shapes. REQ-LOOK-17,
+/// REQ-LOOK-29 (visual-identity V12, V18).
 ///
-/// [shouldRepaint] is true only when the sentence, font size, text scaler
-/// or colour differ, so nothing repaints while no input arrives.
-/// REQ-LOOK-25.
+/// [shouldRepaint] is true only when the sentence, font size, text scaler,
+/// colour or word spacing differ, so nothing repaints while no input
+/// arrives. REQ-LOOK-25.
 class WordCodePainter extends CustomPainter {
   /// Creates the painter. REQ-LOOK-17.
   WordCodePainter({
@@ -131,6 +159,7 @@ class WordCodePainter extends CustomPainter {
     required this.textDirection,
     required this.color,
     this.textHeightBehavior,
+    this.wordSpacing = 0,
   });
 
   /// The Decoded_Items of the Sentence. REQ-LOOK-17.
@@ -153,6 +182,10 @@ class WordCodePainter extends CustomPainter {
 
   /// Fill colour of the shapes, from `SounderColors`. REQ-LOOK-17.
   final Color color;
+
+  /// The Sentence_Word_Spacing already applied in [style]; compared in
+  /// [shouldRepaint]. V18. REQ-LOOK-30.
+  final double wordSpacing;
 
   /// The Word_Codes this painter draws, from the Code_Table at run time.
   /// REQ-LOOK-17.
@@ -178,22 +211,25 @@ class WordCodePainter extends CustomPainter {
     }
   }
 
-  /// True only when the sentence, font size, text scaler or colour differ.
-  /// REQ-LOOK-25.
+  /// True only when the sentence, font size, text scaler, colour or word
+  /// spacing differ. REQ-LOOK-25.
   @override
   bool shouldRepaint(WordCodePainter oldDelegate) =>
       oldDelegate.fontSize != fontSize ||
+      oldDelegate.wordSpacing != wordSpacing ||
       oldDelegate.textScaler != textScaler ||
       oldDelegate.color != color ||
       !listEquals(oldDelegate.sentence, sentence);
 }
 
 /// Lays out [painter] at the width of [size] and draws each word's codes
-/// centred under its glyph box, inside the line's lower leading. A word's
-/// shapes are at most `box.width + 0.8 × space` wide (space estimated as
-/// `0.25 × fontSize`) with a dot unit of at most `0.12 × fontSize`, so
-/// shapes of neighbouring words never overlap. Skips words with null codes
-/// and words broken across lines. REQ-LOOK-17 (visual-identity V12).
+/// from `wordCodeRects`: every code at the Code_Unit `0.12 × fontSize`,
+/// centred under its glyph box and shifted only to stay inside the width,
+/// inside the line's lower leading. The room between codes comes from the
+/// Sentence_Word_Spacing in the painter's style (V18); the old shrinking
+/// unit and the `0.25 × fontSize` space estimate are removed. Skips words
+/// with null codes, words broken across lines and codes wider than the
+/// width. REQ-LOOK-17, REQ-LOOK-29, REQ-LOOK-30 (visual-identity V12, V18).
 void paintWordCodes(
   Canvas canvas,
   Size size,
@@ -203,27 +239,12 @@ void paintWordCodes(
   Color color,
 ) {
   painter.layout(maxWidth: size.width);
-  final space = fontSize * 0.25; // estimated width of one space
-  final maxUnit = fontSize * 0.12;
   final paint = Paint()
     ..color = color
     ..style = PaintingStyle.fill
     ..isAntiAlias = true;
-  for (final word in words) {
-    final codes = word.letterCodes;
-    if (codes == null) continue; // V12: placeholder word
-    final boxes = painter.getBoxesForSelection(
-      TextSelection(baseOffset: word.start, extentOffset: word.end),
-      boxHeightStyle: BoxHeightStyle.tight,
-    );
-    if (boxes.length != 1) continue; // V12: word broken across lines
-    final box = boxes.single.toRect();
-    final units = wordWidth(codes);
-    if (units == 0) continue;
-    final unit = min(maxUnit, (box.width + 0.8 * space) / units);
-    final left = box.center.dx - units * unit / 2;
-    final top = box.bottom + unit; // inside the line's lower leading
-    _paintSpans(canvas, layoutWord(codes), Offset(left, top), unit, paint);
+  for (final r in wordCodeRects(painter, words, fontSize, size.width)) {
+    _paintSpans(canvas, r.spans, r.rect.topLeft, r.unit, paint);
   }
 }
 

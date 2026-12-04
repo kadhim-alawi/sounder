@@ -20,6 +20,7 @@ class SentenceDisplay extends StatelessWidget {
     required this.sentence,
     this.fontSize = defaultFontSize,
     this.lineHeight = 1.0,
+    this.wordSpacing = 0,
   });
 
   /// The default display font size in logical pixels (at least 32).
@@ -36,19 +37,32 @@ class SentenceDisplay extends StatelessWidget {
   /// 1.9 to leave room for the Word_Code_Shapes. REQ-LOOK-16.
   final double lineHeight;
 
+  /// Extra width in logical pixels added to every space: the
+  /// Sentence_Word_Spacing inside the Sentence_Card, 0 elsewhere (the
+  /// Fallback_View). V18. REQ-LOOK-30, REQ-LOOK-31.
+  final double wordSpacing;
+
   /// The style of the Sentence `Text`: Fraunces 600 at [fontSize], Text
   /// colour, height [lineHeight], even leading. The Sentence_Card's
-  /// `WordCodePainter` lays out with the same style. REQ-LOOK-16,
-  /// REQ-LOOK-17.
-  static TextStyle textStyle(double fontSize, double lineHeight) =>
-      SounderType.display(
-        fontSize,
-        FontWeight.w600,
-        SounderColors.text,
-      ).copyWith(
-        height: lineHeight,
-        leadingDistribution: TextLeadingDistribution.even,
-      );
+  /// `WordCodePainter` lays out with the same style. With a non-zero
+  /// [wordSpacing] the style also sets `wordSpacing`; with 0 it is exactly
+  /// the style without it. REQ-LOOK-16, REQ-LOOK-17, REQ-LOOK-30,
+  /// REQ-LOOK-31.
+  static TextStyle textStyle(
+    double fontSize,
+    double lineHeight, {
+    double wordSpacing = 0,
+  }) {
+    final style = SounderType.display(
+      fontSize,
+      FontWeight.w600,
+      SounderColors.text,
+    ).copyWith(
+      height: lineHeight,
+      leadingDistribution: TextLeadingDistribution.even,
+    );
+    return wordSpacing == 0 ? style : style.copyWith(wordSpacing: wordSpacing);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +77,7 @@ class SentenceDisplay extends StatelessWidget {
         child: Text(
           text,
           softWrap: true,
-          style: textStyle(fontSize, lineHeight),
+          style: textStyle(fontSize, lineHeight, wordSpacing: wordSpacing),
         ),
       ),
     );

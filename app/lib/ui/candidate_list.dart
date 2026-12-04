@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../input/keyboard_adapter.dart';
+
 import 'sounder_button_style.dart';
 import 'sounder_colors.dart';
 import 'sounder_glow.dart';
@@ -26,7 +28,15 @@ class CandidateList extends StatelessWidget {
     super.key,
     required this.candidates,
     required this.onChoose,
+    this.chosen,
   });
+
+  /// The 1-based number of the Chosen_Candidate, or null when none is
+  /// chosen. REQ-LOOK-40.
+  final int? chosen;
+
+  /// The tag on the Chosen_Candidate. REQ-LOOK-40.
+  static const String spokenTag = '\u2713 SPOKEN';
 
   /// The Candidates to show, 0 to 4, in list order. REQ-CHOICE-1.
   final List<String> candidates;
@@ -42,29 +52,61 @@ class CandidateList extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: SounderGlow.clearance),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < candidates.length; i++) ...[
-            if (i > 0) const SizedBox(height: 16),
-            _card(i),
+      // Its own focus traversal group in list order, so Tab visits 1, 2, 3
+      // and 4 before leaving the list (V28). REQ-LOOK-41.
+      child: FocusTraversalGroup(
+        policy: OrderedTraversalPolicy(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < candidates.length; i++) ...[
+              if (i > 0) const SizedBox(height: 16),
+              FocusTraversalOrder(
+                order: NumericFocusOrder(i.toDouble()),
+                child: _enterChooses(i, _card(i)),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
 
+  /// While the card for list index [i] has keyboard focus, a non-repeat
+  /// Enter key-down chooses it instead of speaking the typed text (V28).
+  /// The handler sits above the button's own focus node, so it sees the
+  /// event before the Key_Screen root; every other key, Space included, is
+  /// left to the root. REQ-LOOK-41, REQ-CHOICE-3.
+  Widget _enterChooses(int i, Widget card) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    onKeyEvent: (node, event) {
+      if (keyActionFor(event) != KeyAction.speak) {
+        return KeyEventResult.ignored;
+      }
+      onChoose(i + 1);
+      return KeyEventResult.handled;
+    },
+    child: card,
+  );
+
   /// The Candidate card for list index [i]; the first one sits on a
-  /// `SounderGlow.candidate` glow. REQ-LOOK-4, REQ-LOOK-22.
+  /// `SounderGlow.candidate` glow. The Chosen_Candidate has a Ghost_Tint
+  /// fill, a 3 px Ghost-light border, the [spokenTag] and the selected
+  /// semantic state (V27). REQ-LOOK-4, REQ-LOOK-22, REQ-LOOK-40.
   Widget _card(int i) {
     final first = i == 0;
+    final isChosen = chosen == i + 1;
     final button = FilledButton(
-      style: sounderCandidateStyle(first: first)
-          .copyWith(alignment: Alignment.centerLeft),
+      style: sounderCandidateStyle(
+        first: first,
+        chosen: isChosen,
+      ).copyWith(alignment: Alignment.centerLeft),
       onPressed: () => onChoose(i + 1),
       child: Semantics(
         label: '${i + 1}. ${candidates[i]}',
+        selected: isChosen,
         excludeSemantics: true,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -82,6 +124,7 @@ class CandidateList extends StatelessWidget {
                 ),
               ),
             ),
+            if (isChosen) ...[const SizedBox(width: 12), const _SpokenTag()],
           ],
         ),
       ),
@@ -128,6 +171,37 @@ class _NumberCircle extends StatelessWidget {
               first ? SounderColors.onGhostLight : SounderColors.night,
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The `✓ SPOKEN` tag of the Chosen_Candidate: Text-on-ghost-light in
+/// Inter 700 at 16 on a Ghost-light pill. Excluded from semantics with the
+/// rest of the card content; the card reports the state as selected.
+/// REQ-LOOK-40.
+class _SpokenTag extends StatelessWidget {
+  const _SpokenTag();
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: SounderColors.ghostLight,
+        borderRadius: BorderRadius.all(Radius.circular(14)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        child: Text(
+          CandidateList.spokenTag,
+          maxLines: 1,
+          softWrap: false,
+          style: SounderType.body(
+            16,
+            FontWeight.w700,
+            SounderColors.onGhostLight,
+          ).copyWith(letterSpacing: 1),
         ),
       ),
     );

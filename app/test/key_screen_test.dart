@@ -139,7 +139,7 @@ final class KeyScreenHarness {
         matching: find.byType(Text),
       ),
     );
-    return text.data ?? '';
+    return text.data ?? text.textSpan!.toPlainText();
   }
 
   /// Whether the Fallback_View is shown.
@@ -381,7 +381,7 @@ void remainingKeyScreenTests() {
 
       await h.spaceDown(next);
       await tester.pump(const Duration(microseconds: frameStep));
-      expect(h.keyLabel, 'Pressed');
+      expect(h.keyLabel, OnScreenKey.pressedCaption);
       expect(h.sentenceText, 'E', reason: 'Undo must not be activated');
 
       await h.spaceUp(next + 100000);
@@ -420,7 +420,7 @@ void remainingKeyScreenTests() {
         await tester.pump(const Duration(microseconds: frameStep));
       }
       expectUnchanged(before, 0);
-      expect(h.keyLabel, 'Pressed');
+      expect(h.keyLabel, OnScreenKey.pressedCaption);
       await h.spaceUp(h.clock.now + 10000);
       await tester.pump(const Duration(microseconds: frameStep));
       expect(h.keyLabel, OnScreenKey.releasedCaption);
@@ -472,13 +472,13 @@ void remainingKeyScreenTests() {
       h.clock.now = t;
       final gesture = await tester.startGesture(tester.getCenter(key));
       await tester.pump(const Duration(microseconds: frameStep));
-      expect(h.keyLabel, 'Pressed');
+      expect(h.keyLabel, OnScreenKey.pressedCaption);
 
       h.clock.now = t + 50000;
       await gesture.moveTo(const Offset(1, 1));
       await tester.pump(const Duration(microseconds: frameStep));
       expect(tester.getRect(key).contains(const Offset(1, 1)), isFalse);
-      expect(h.keyLabel, 'Pressed');
+      expect(h.keyLabel, OnScreenKey.pressedCaption);
 
       h.clock.now = t + 100000;
       await gesture.up();
@@ -499,7 +499,7 @@ void remainingKeyScreenTests() {
       tester.getCenter(find.byType(OnScreenKey)),
     );
     await tester.pump(const Duration(microseconds: frameStep));
-    expect(h.keyLabel, 'Pressed');
+    expect(h.keyLabel, OnScreenKey.pressedCaption);
 
     h.clock.now = t + 100000;
     await gesture.cancel();
@@ -515,7 +515,7 @@ void remainingKeyScreenTests() {
 
       await h.spaceDown(t);
       await tester.pump(const Duration(microseconds: frameStep));
-      expect(h.keyLabel, 'Pressed');
+      expect(h.keyLabel, OnScreenKey.pressedCaption);
 
       h.clock.now = t + 20000;
       final gesture = await tester.startGesture(
@@ -523,7 +523,7 @@ void remainingKeyScreenTests() {
       );
       await tester.pump(const Duration(microseconds: frameStep));
       expect(tester.takeException(), isNull);
-      expect(h.keyLabel, 'Pressed');
+      expect(h.keyLabel, OnScreenKey.pressedCaption);
       expect(h.partialText, '');
 
       // No source tracking (K3): the pointer release ends the press.
@@ -827,7 +827,7 @@ void remainingKeyScreenTests() {
       final releasedBorder = borderWidth();
       await h.spaceDown(t);
       await tester.pump(const Duration(microseconds: frameStep));
-      expect(h.keyLabel, 'Pressed');
+      expect(h.keyLabel, OnScreenKey.pressedCaption);
       expect(borderWidth(), isNot(releasedBorder));
       expect(
         tester.getSemantics(key),

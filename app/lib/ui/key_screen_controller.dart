@@ -231,6 +231,9 @@ final class KeyScreenController extends Notifier<KeyScreenState> {
   /// the Candidate text, `completed` hides it, `superseded` changes nothing.
   /// REQ-CHOICE-3, REQ-CHOICE-5, REQ-CHOICE-6.
   ///
+  /// Chosen [n] becomes the Chosen_Candidate before speech starts, whatever
+  /// the speech result (V27). REQ-LOOK-40.
+  ///
   /// Whether the Sentence's words are exactly the Guide_Target is checked
   /// before speech starts; only `completed` can then set Guide_Success, and
   /// once set it stays set (design D5, G4). REQ-GUIDE-12.
@@ -239,6 +242,9 @@ final class KeyScreenController extends Notifier<KeyScreenState> {
     if (n < 1 || n > candidates.length) return;
     final text = candidates[n - 1];
     final wasTarget = listEquals(guideWords(_session.sentence), guideTarget);
+    // Mark the card at once, before speech starts, so the choice shows in
+    // the next frame (V27). REQ-LOOK-40.
+    state = state.copyWith(chosenCandidate: n);
     final result = await ref.read(speechServiceProvider).speak(text);
     if (!ref.mounted) return;
     switch (result) {
@@ -334,10 +340,12 @@ final class KeyScreenController extends Notifier<KeyScreenState> {
             .toList(),
       ExpansionFailure() => const <String>[],
     };
+    // A new Candidate_List clears the Chosen_Candidate (V27). REQ-LOOK-40.
     state = state.copyWith(
       thinking: false,
       candidates: valid,
       failureVisible: valid.isEmpty,
+      chosenCandidate: null,
     );
   }
 
@@ -398,6 +406,7 @@ final class KeyScreenController extends Notifier<KeyScreenState> {
   // changed (design D15), any Pending_Request is abandoned (REQ-WAIT-4), the
   // Failure_Message is cleared (E22) and the Candidate_List is narrowed to
   // the Candidates still valid for the new Sentence_Tokens (REQ-NARROW-1).
+  // A changed Sentence also clears the Chosen_Candidate (V27, REQ-LOOK-40).
   void _publish() {
     final sentence = _session.sentence;
     final current = state;
@@ -418,6 +427,7 @@ final class KeyScreenController extends Notifier<KeyScreenState> {
       candidates: current.candidates.isEmpty
           ? current.candidates
           : narrowCandidates(current.candidates, sentenceTokens(sentence)),
+      chosenCandidate: null,
     );
   }
 }

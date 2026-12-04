@@ -157,14 +157,22 @@ class _KeyScreenState extends ConsumerState<KeyScreen>
         CandidateList(
           candidates: state.candidates,
           onChoose: (n) => unawaited(controller.choose(n)),
+          chosen: state.chosenCandidate,
         ),
     ];
     // Every child is built once per build; the arrangement only places it.
     // Guide and Letters live in the Header (visual-identity V5).
     // REQ-GUIDE-6, REQ-LETTERS-1, REQ-LOOK-15.
+    // The Header_Toggles show whether each panel is shown (V22).
+    // REQ-LOOK-35.
+    // Guide while ON closes the Guide_Panel exactly like Skip guide: hide,
+    // store Guide_Seen, focus back to the root (V30). REQ-LOOK-35,
+    // REQ-GUIDE-3.
     final header = ScreenHeader(
-      onGuide: controller.openGuide,
+      onGuide: state.guideVisible ? _closeGuide : controller.openGuide,
       onLetters: controller.toggleLetters,
+      guideOn: state.guideVisible,
+      lettersOn: state.lettersVisible,
     );
     final bar = ActionBar(
       onSpeak: () => unawaited(controller.speak()),
@@ -272,10 +280,10 @@ class _KeyScreenState extends ConsumerState<KeyScreen>
 
   /// Wide_Layout: the Header above a top-aligned `Row` of a 420 px left
   /// column (Morse_Key_Area, Action_Bar) and a flexible right column
-  /// (Sentence_Card, Guide_Panel, expansion area, Letters_Panel), 32 px
-  /// apart. The columns are independent, so nothing in the right column
-  /// moves the key or the buttons. REQ-LOOK-6, REQ-LOOKAMEND-11,
-  /// REQ-LOOKAMEND-12.
+  /// (Guide_Panel, Sentence_Card, expansion area, Letters_Panel; V21),
+  /// 32 px apart. The columns are independent, so nothing in the right
+  /// column moves the key or the buttons. REQ-LOOK-6, REQ-LOOK-34,
+  /// REQ-LOOKAMEND-11, REQ-LOOKAMEND-12.
   Widget _wideLayout(
     ScreenMetrics m, {
     required Widget header,
@@ -305,8 +313,8 @@ class _KeyScreenState extends ConsumerState<KeyScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (guide != null) ...[guide, const SizedBox(height: 16)],
                   sentence,
-                  if (guide != null) ...[const SizedBox(height: 16), guide],
                   ...below,
                 ],
               ),
@@ -317,10 +325,13 @@ class _KeyScreenState extends ConsumerState<KeyScreen>
     );
   }
 
-  /// Narrow_Layout: one column of Header, Sentence_Card, Guide_Panel,
-  /// Morse_Key_Area, Action_Bar, expansion area and Letters_Panel. Only
-  /// items below the buttons change while the user works the key.
-  /// REQ-LOOK-7, REQ-LOOKAMEND-11, REQ-LOOKAMEND-12.
+  /// Narrow_Layout: one column of Header, Guide_Panel, Sentence_Card
+  /// (V21), Morse_Key_Area, Action_Bar, expansion area and Letters_Panel.
+  /// Only items below the buttons change while the user works the key. A
+  /// 16 px gap after the Action_Bar plus the 16 px before each item below
+  /// keeps text below the bar `SounderGlow.clearance` away from the Expand
+  /// glow (V25). REQ-LOOK-4, REQ-LOOK-7, REQ-LOOK-34, REQ-LOOKAMEND-11,
+  /// REQ-LOOKAMEND-12.
   Widget _narrowLayout({
     required Widget header,
     required Widget sentence,
@@ -334,10 +345,11 @@ class _KeyScreenState extends ConsumerState<KeyScreen>
       children: [
         header,
         const SizedBox(height: 16),
+        if (guide != null) ...[guide, const SizedBox(height: 16)],
         sentence,
-        if (guide != null) ...[const SizedBox(height: 16), guide],
         keyArea,
         bar,
+        const SizedBox(height: 16),
         ...below,
       ],
     );
