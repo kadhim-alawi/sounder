@@ -15,9 +15,10 @@ import 'failure_message.dart';
 import 'guide_panel.dart';
 import 'key_screen_controller.dart';
 import 'letters_panel.dart';
-import 'on_screen_key.dart';
-import 'partial_display.dart';
-import 'sentence_display.dart';
+import 'morse_key_area.dart';
+import 'screen_header.dart';
+import 'screen_metrics.dart';
+import 'sentence_card.dart';
 import 'sounder_colors.dart';
 import 'thinking_indicator.dart';
 import 'tokens_message.dart';
@@ -35,6 +36,12 @@ import 'tokens_message.dart';
 /// handling (first-run-guide design, key_screen.dart). REQ-GUIDE-3,
 /// REQ-GUIDE-7, REQ-GUIDE-10, REQ-GUIDE-11, REQ-GUIDE-14, REQ-LETTERS-1,
 /// REQ-LETTERS-3.
+/// visual-identity: a `LayoutBuilder` picks the Wide_Layout or the
+/// Narrow_Layout from `screenLayoutFor`, centred at most 1280 px wide; the
+/// Letters_Panel now follows the expansion area; the Fallback_View stays the
+/// last `Stack` child so the Key_Screen's `SentenceDisplay` is first in tree
+/// order. REQ-LOOK-6, REQ-LOOK-7, REQ-LOOK-8, REQ-LOOK-26, REQ-LOOK-27,
+/// REQ-LOOKAMEND-11, REQ-LOOKAMEND-12.
 class KeyScreen extends ConsumerStatefulWidget {
   /// Creates the Key_Screen. REQ-KEY-6.
   const KeyScreen({super.key});
@@ -152,66 +159,100 @@ class _KeyScreenState extends ConsumerState<KeyScreen>
           onChoose: (n) => unawaited(controller.choose(n)),
         ),
     ];
+    // Every child is built once per build; the arrangement only places it.
+    // Guide and Letters live in the Header (visual-identity V5).
+    // REQ-GUIDE-6, REQ-LETTERS-1, REQ-LOOK-15.
+    final header = ScreenHeader(
+      onGuide: controller.openGuide,
+      onLetters: controller.toggleLetters,
+    );
+    final bar = ActionBar(
+      onSpeak: () => unawaited(controller.speak()),
+      onUndo: controller.undo,
+      onClear: controller.clear,
+      onExpand: controller.expand,
+      // Disabled and faded, not hidden, when Expand is not offered.
+      // REQ-TOKENS-2, REQ-TOKENS-4, REQ-DISABLED-1, REQ-LOOKAMEND-10.
+      expandEnabled: check is TokensReady,
+    );
+    // The Letters_Panel comes after the expansion area (replacing
+    // first-run-guide G8). REQ-LETTERS-1, REQ-LETTERS-3, REQ-LOOKAMEND-11.
+    const letters = LettersPanel();
     return Focus(
       focusNode: _rootFocus,
       autofocus: true,
       onKeyEvent: _onKeyEvent,
       child: Material(
-        color: SounderColors.screenBackground,
+        color: SounderColors.night,
         child: Stack(
           children: [
             Positioned.fill(
               child: SafeArea(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 16,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SentenceDisplay(sentence: state.sentence),
-                      const SizedBox(height: 16),
-                      PartialDisplay(partialSequence: state.partialSequence),
-                      const SizedBox(height: 16),
-                      if (state.guideVisible) ...[
-                        GuidePanel(
-                          step: step,
-                          matched: matchedCount(words),
-                          onClose: _closeGuide,
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-                      OnScreenKey(
-                        isPressed: state.isPressed,
-                        onPress: controller.press,
-                        onRelease: controller.release,
-                      ),
-                      const SizedBox(height: 16),
-                      ActionBar(
-                        onSpeak: () => unawaited(controller.speak()),
-                        onUndo: controller.undo,
-                        onClear: controller.clear,
-                        onExpand: controller.expand,
-                        // Disabled and faded, not hidden, when Expand is not
-                        // offered. REQ-TOKENS-2, REQ-TOKENS-4, REQ-DISABLED-1.
-                        expandEnabled: check is TokensReady,
-                        onGuide: controller.openGuide,
-                        onLetters: controller.toggleLetters,
-                      ),
-                      // Below every element a key press changes, so opening
-                      // it moves nothing above it. REQ-LETTERS-1,
-                      // REQ-LETTERS-3.
-                      if (state.lettersVisible) ...[
-                        const SizedBox(height: 16),
-                        const LettersPanel(),
-                      ],
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final m = screenLayoutFor(constraints.maxWidth);
+                    final sentence = SentenceCard(
+                      sentence: state.sentence,
+                      fontSize: m.sentenceFontSize,
+                    );
+                    final guide = state.guideVisible
+                        ? GuidePanel(
+                            step: step,
+                            matched: matchedCount(words),
+                            onClose: _closeGuide,
+                            ghostSize: m.guideGhostSize,
+                          )
+                        : null;
+                    final keyArea = MorseKeyArea(
+                      diameter: m.keyDiameter,
+                      isPressed: state.isPressed,
+                      partialSequence: state.partialSequence,
+                      onPress: controller.press,
+                      onRelease: controller.release,
+                    );
+                    // Everything that appears or changes while the user
+                    // works the key: below the buttons (narrow) or in the
+                    // right column (wide), so the key and the buttons never
+                    // move. REQ-LOOKAMEND-11, REQ-LOOKAMEND-12.
+                    final below = <Widget>[
                       for (final widget in expansionArea) ...[
                         const SizedBox(height: 16),
                         widget,
                       ],
-                    ],
-                  ),
+                      if (state.lettersVisible) ...[
+                        const SizedBox(height: 16),
+                        letters,
+                      ],
+                    ];
+                    return SingleChildScrollView(
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 1280),
+                          child: Padding(
+                            padding: EdgeInsets.all(m.pagePadding),
+                            child: m.kind == ScreenLayoutKind.wide
+                                ? _wideLayout(
+                                    m,
+                                    header: header,
+                                    sentence: sentence,
+                                    guide: guide,
+                                    keyArea: keyArea,
+                                    bar: bar,
+                                    below: below,
+                                  )
+                                : _narrowLayout(
+                                    header: header,
+                                    sentence: sentence,
+                                    guide: guide,
+                                    keyArea: keyArea,
+                                    bar: bar,
+                                    below: below,
+                                  ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
             ),
@@ -226,6 +267,79 @@ class _KeyScreenState extends ConsumerState<KeyScreen>
           ],
         ),
       ),
+    );
+  }
+
+  /// Wide_Layout: the Header above a top-aligned `Row` of a 420 px left
+  /// column (Morse_Key_Area, Action_Bar) and a flexible right column
+  /// (Sentence_Card, Guide_Panel, expansion area, Letters_Panel), 32 px
+  /// apart. The columns are independent, so nothing in the right column
+  /// moves the key or the buttons. REQ-LOOK-6, REQ-LOOKAMEND-11,
+  /// REQ-LOOKAMEND-12.
+  Widget _wideLayout(
+    ScreenMetrics m, {
+    required Widget header,
+    required Widget sentence,
+    required Widget? guide,
+    required Widget keyArea,
+    required Widget bar,
+    required List<Widget> below,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        header,
+        const SizedBox(height: 16),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: m.leftColumnWidth,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [keyArea, bar],
+              ),
+            ),
+            SizedBox(width: m.columnGap),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  sentence,
+                  if (guide != null) ...[const SizedBox(height: 16), guide],
+                  ...below,
+                ],
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// Narrow_Layout: one column of Header, Sentence_Card, Guide_Panel,
+  /// Morse_Key_Area, Action_Bar, expansion area and Letters_Panel. Only
+  /// items below the buttons change while the user works the key.
+  /// REQ-LOOK-7, REQ-LOOKAMEND-11, REQ-LOOKAMEND-12.
+  Widget _narrowLayout({
+    required Widget header,
+    required Widget sentence,
+    required Widget? guide,
+    required Widget keyArea,
+    required Widget bar,
+    required List<Widget> below,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        header,
+        const SizedBox(height: 16),
+        sentence,
+        if (guide != null) ...[const SizedBox(height: 16), guide],
+        keyArea,
+        bar,
+        ...below,
+      ],
     );
   }
 }

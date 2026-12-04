@@ -1,0 +1,783 @@
+{
+  "pbtResults": {
+    "3.2 Write property test for letter geometry in `app/test/morse_geometry_test.dart` (required)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796246306486
+    },
+    "3.3 Write property test for word geometry in `app/test/morse_geometry_test.dart` (required)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796246947969
+    },
+    "3.4 Write property test for row wrapping in `app/test/morse_geometry_test.dart` (required)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796247068914
+    },
+    "3.6 Write property test for word codes in `app/test/sentence_word_codes_test.dart` (required)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796248789978
+    },
+    "3.8 Apply test change C and add the step-label property in `app/test/guide_step_test.dart` (required)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796249144141
+    },
+    "3.10 Write property test for the layout switch in `app/test/screen_metrics_test.dart` (required)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796250199105
+    },
+    "3.11 Write property test for the key size in `app/test/screen_metrics_test.dart` (required)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796250476527
+    },
+    "5.3 Add the ghost-mood property to `app/test/guide_step_test.dart` (required)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796251641450
+    },
+    "6.4 Write widget and property tests for `PartialDisplay` in `app/test/partial_display_test.dart`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796252913967
+    },
+    "9.9 Write the glow clearance widget test in `app/test/glow_test.dart`": {
+      "status": "failed",
+      "failingExample": "At 1024 px (and 1920 px), in every audited state: '\"Expand\" at Rect.fromLTRB(56.0, 592.0, 140.0, 640.0) is 24.00 px from the glowing box at Rect.fromLTRB(32.0, 500.0, 452.0, 568.0) (blur 20.0), less than 32.0' (1920: Expand at Rect.fromLTRB(376.0, 592.0, 460.0, 640.0), Speak glow box at Rect.fromLTRB(352.0, 500.0, 772.0, 568.0)). The Expand label sits on a transparent outline button 12 px below the Speak glow box; in the 420 px wide left column it wraps to two lines (48 px tall) so it starts 24 px below Speak. At 320 px it is exactly 32.00 px (passes, no margin).",
+      "lastRunTimestamp": 1796344283942
+    }
+  },
+  "executionHistory": {
+    "1.1 Add the font files and the pubspec `fonts:` block": [
+      {
+        "executionId": "0e358209-e93a-4fa3-98af-f400e0242151",
+        "chatSessionId": "sess_c8543288-9e8e-4f62-a2f6-70ae859a89ba",
+        "timestamp": 1796191445969
+      },
+      {
+        "executionId": "b6afe696-326a-4c0f-97aa-2f2dd1f88466",
+        "chatSessionId": "sess_78b4f351-08a2-4a7e-84a9-1fbc58dfc137",
+        "timestamp": 1796198217363
+      },
+      {
+        "executionId": "b6afe696-326a-4c0f-97aa-2f2dd1f88466",
+        "chatSessionId": "sess_78b4f351-08a2-4a7e-84a9-1fbc58dfc137",
+        "timestamp": 1796198476620
+      }
+    ],
+    "1.2 Create `app/web/flutter_bootstrap.js`": [
+      {
+        "executionId": "cac99716-a39e-47ab-bbfa-71a0e1b0295a",
+        "chatSessionId": "sess_a6fbb876-967d-4da4-a6f4-19ebb058e66c",
+        "timestamp": 1796198694007
+      },
+      {
+        "executionId": "cac99716-a39e-47ab-bbfa-71a0e1b0295a",
+        "chatSessionId": "sess_a6fbb876-967d-4da4-a6f4-19ebb058e66c",
+        "timestamp": 1796199492436
+      }
+    ],
+    "1.3 Create root `THIRD_PARTY.md`": [
+      {
+        "executionId": "8649fc17-76a4-4150-a26b-575d39833501",
+        "chatSessionId": "sess_8716bf4e-4391-4737-bb2d-ad19d9b1f5fe",
+        "timestamp": 1796199993248
+      },
+      {
+        "executionId": "8649fc17-76a4-4150-a26b-575d39833501",
+        "chatSessionId": "sess_8716bf4e-4391-4737-bb2d-ad19d9b1f5fe",
+        "timestamp": 1796200043018
+      }
+    ],
+    "1.4 Append the Privacy line to `README.md`": [
+      {
+        "executionId": "b16faffc-9a5b-4514-a501-469ac67c5f7b",
+        "chatSessionId": "sess_c5b03da3-57b5-4809-ae7b-85c4c4135e81",
+        "timestamp": 1796201583209
+      },
+      {
+        "executionId": "f83a5654-ce2a-4eba-a692-0f15d07f4242",
+        "chatSessionId": "sess_23d0f548-bfb0-4379-ac3f-3e41e783116d",
+        "timestamp": 1796203684994
+      },
+      {
+        "executionId": "1baec8d5-f443-41b2-9297-104308a09460",
+        "chatSessionId": "sess_9bfc6b21-b637-41cf-ae62-8312ba52d162",
+        "timestamp": 1796211496873
+      },
+      {
+        "executionId": "98d6c198-0a98-4ff5-aa24-baec1b142b84",
+        "chatSessionId": "sess_e7d461ae-10ef-4b34-a130-9e194032fe4f",
+        "timestamp": 1796238530219
+      },
+      {
+        "executionId": "98d6c198-0a98-4ff5-aa24-baec1b142b84",
+        "chatSessionId": "sess_e7d461ae-10ef-4b34-a130-9e194032fe4f",
+        "timestamp": 1796238840171
+      }
+    ],
+    "1. Bundle the fonts and add the web, licence and README changes": [
+      {
+        "executionId": "98d6c198-0a98-4ff5-aa24-baec1b142b84",
+        "chatSessionId": "sess_e7d461ae-10ef-4b34-a130-9e194032fe4f",
+        "timestamp": 1796238840306
+      }
+    ],
+    "2.1 Replace the palette in `app/lib/ui/sounder_colors.dart`": [
+      {
+        "executionId": "28d438d0-eef1-47e7-b9f0-bc7e375370fe",
+        "chatSessionId": "sess_5484c286-440a-4187-aa18-19b9bf1b3257",
+        "timestamp": 1796238899032
+      },
+      {
+        "executionId": "28d438d0-eef1-47e7-b9f0-bc7e375370fe",
+        "chatSessionId": "sess_5484c286-440a-4187-aa18-19b9bf1b3257",
+        "timestamp": 1796239114069
+      }
+    ],
+    "2.2 Apply test change A: rewrite `app/test/colors_test.dart` (required)": [
+      {
+        "executionId": "49d63101-377e-4832-91bd-7b6cbf0b9a49",
+        "chatSessionId": "sess_af2918b6-a95b-4d42-9a95-3e1177183079",
+        "timestamp": 1796239734467
+      },
+      {
+        "executionId": "49d63101-377e-4832-91bd-7b6cbf0b9a49",
+        "chatSessionId": "sess_af2918b6-a95b-4d42-9a95-3e1177183079",
+        "timestamp": 1796239898136
+      }
+    ],
+    "2.3 Create `app/lib/ui/sounder_type.dart`": [
+      {
+        "executionId": "c02642a2-042e-41bd-b625-de1075c9d958",
+        "chatSessionId": "sess_fd83a71b-8cb0-41c2-9db7-9c35af294a72",
+        "timestamp": 1796240395092
+      },
+      {
+        "executionId": "c02642a2-042e-41bd-b625-de1075c9d958",
+        "chatSessionId": "sess_fd83a71b-8cb0-41c2-9db7-9c35af294a72",
+        "timestamp": 1796240580009
+      }
+    ],
+    "2.4 Create `app/lib/ui/sounder_glow.dart`": [
+      {
+        "executionId": "7139725b-8530-486c-b309-44b96ff826aa",
+        "chatSessionId": "sess_a2acfb04-64e3-46fb-8e0b-7e92ba1089d3",
+        "timestamp": 1796240683377
+      },
+      {
+        "executionId": "7139725b-8530-486c-b309-44b96ff826aa",
+        "chatSessionId": "sess_a2acfb04-64e3-46fb-8e0b-7e92ba1089d3",
+        "timestamp": 1796240785065
+      }
+    ],
+    "2.5 Write unit tests for glow specs in `app/test/glow_test.dart` (required)": [
+      {
+        "executionId": "104886ad-0a4f-438b-a3cd-0784901def97",
+        "chatSessionId": "sess_81a7d4c6-1d76-448b-9019-de6abf98866c",
+        "timestamp": 1796244037760
+      },
+      {
+        "executionId": "104886ad-0a4f-438b-a3cd-0784901def97",
+        "chatSessionId": "sess_81a7d4c6-1d76-448b-9019-de6abf98866c",
+        "timestamp": 1796244287141
+      }
+    ],
+    "2.6 Add button style variants to `app/lib/ui/sounder_button_style.dart`": [
+      {
+        "executionId": "8ab7b47e-a3a4-40a2-b139-612cc86676ad",
+        "chatSessionId": "sess_75bad0df-1c52-4eb7-a689-0612bf23338e",
+        "timestamp": 1796244337537
+      },
+      {
+        "executionId": "8ab7b47e-a3a4-40a2-b139-612cc86676ad",
+        "chatSessionId": "sess_75bad0df-1c52-4eb7-a689-0612bf23338e",
+        "timestamp": 1796244466638
+      }
+    ],
+    "2.7 Set the theme font in `app/lib/main.dart`": [
+      {
+        "executionId": "d0cc040f-5690-40b2-8801-1c4d9f1f7326",
+        "chatSessionId": "sess_2723c2e6-d4b0-4352-a693-238630bd4639",
+        "timestamp": 1796245294434
+      },
+      {
+        "executionId": "d0cc040f-5690-40b2-8801-1c4d9f1f7326",
+        "chatSessionId": "sess_2723c2e6-d4b0-4352-a693-238630bd4639",
+        "timestamp": 1796245405287
+      }
+    ],
+    "2. Build the theme foundation": [
+      {
+        "executionId": "d0cc040f-5690-40b2-8801-1c4d9f1f7326",
+        "chatSessionId": "sess_2723c2e6-d4b0-4352-a693-238630bd4639",
+        "timestamp": 1796245405424
+      }
+    ],
+    "3.1 Create `app/lib/compose/morse_geometry.dart`": [
+      {
+        "executionId": "a9ef6148-66ee-4393-9f36-9ca9fd70f44d",
+        "chatSessionId": "sess_af21cdce-d8c8-47ac-b22d-0776a2b5560d",
+        "timestamp": 1796245872353
+      },
+      {
+        "executionId": "a9ef6148-66ee-4393-9f36-9ca9fd70f44d",
+        "chatSessionId": "sess_af21cdce-d8c8-47ac-b22d-0776a2b5560d",
+        "timestamp": 1796245995724
+      }
+    ],
+    "3.2 Write property test for letter geometry in `app/test/morse_geometry_test.dart` (required)": [
+      {
+        "executionId": "c0f55bc8-6314-4ead-a36b-eb85bb4832f0",
+        "chatSessionId": "sess_d312e517-5fb5-479b-b1cc-428a985b6292",
+        "timestamp": 1796246227934
+      },
+      {
+        "executionId": "c0f55bc8-6314-4ead-a36b-eb85bb4832f0",
+        "chatSessionId": "sess_d312e517-5fb5-479b-b1cc-428a985b6292",
+        "timestamp": 1796246393732
+      }
+    ],
+    "3.3 Write property test for word geometry in `app/test/morse_geometry_test.dart` (required)": [
+      {
+        "executionId": "477526f1-a3d5-4cf6-b0f8-d8d4ec6ac846",
+        "chatSessionId": "sess_968f216c-46b6-472d-bc82-c55430d77093",
+        "timestamp": 1796246872311
+      },
+      {
+        "executionId": "477526f1-a3d5-4cf6-b0f8-d8d4ec6ac846",
+        "chatSessionId": "sess_968f216c-46b6-472d-bc82-c55430d77093",
+        "timestamp": 1796246960937
+      }
+    ],
+    "3.4 Write property test for row wrapping in `app/test/morse_geometry_test.dart` (required)": [
+      {
+        "executionId": "337470ac-fcd9-41d8-a799-b4a71d31309b",
+        "chatSessionId": "sess_aa4739e1-44f4-415c-af33-008019d32c81",
+        "timestamp": 1796247004132
+      },
+      {
+        "executionId": "337470ac-fcd9-41d8-a799-b4a71d31309b",
+        "chatSessionId": "sess_aa4739e1-44f4-415c-af33-008019d32c81",
+        "timestamp": 1796247080858
+      }
+    ],
+    "3.5 Create `app/lib/compose/sentence_word_codes.dart`": [
+      {
+        "executionId": "ac279e90-93a9-473c-bc50-0086e3ae08dc",
+        "chatSessionId": "sess_01c877a2-d417-4548-80ed-5abcdd4628b7",
+        "timestamp": 1796247409395
+      },
+      {
+        "executionId": "ac279e90-93a9-473c-bc50-0086e3ae08dc",
+        "chatSessionId": "sess_01c877a2-d417-4548-80ed-5abcdd4628b7",
+        "timestamp": 1796247530565
+      }
+    ],
+    "3.6 Write property test for word codes in `app/test/sentence_word_codes_test.dart` (required)": [
+      {
+        "executionId": "2e03354b-a2b4-4398-a3a2-479b74513e9f",
+        "chatSessionId": "sess_97f35da0-8cb7-43c7-82c6-9a644abb94f5",
+        "timestamp": 1796248528375
+      },
+      {
+        "executionId": "2e03354b-a2b4-4398-a3a2-479b74513e9f",
+        "chatSessionId": "sess_97f35da0-8cb7-43c7-82c6-9a644abb94f5",
+        "timestamp": 1796248859534
+      }
+    ],
+    "3.7 Update `app/lib/compose/guide_step.dart`": [
+      {
+        "executionId": "85cf24eb-44e7-40e3-9db0-4446818d5d17",
+        "chatSessionId": "sess_f182c7ef-a8b2-4e25-b488-2efb9ae2256f",
+        "timestamp": 1796248886939
+      },
+      {
+        "executionId": "85cf24eb-44e7-40e3-9db0-4446818d5d17",
+        "chatSessionId": "sess_f182c7ef-a8b2-4e25-b488-2efb9ae2256f",
+        "timestamp": 1796249006944
+      }
+    ],
+    "3.8 Apply test change C and add the step-label property in `app/test/guide_step_test.dart` (required)": [
+      {
+        "executionId": "e4ca2905-e3a6-49ec-a3e4-742bb1d748ec",
+        "chatSessionId": "sess_9e4627d3-0f68-45d9-9f28-7d85bed1da32",
+        "timestamp": 1796249058861
+      },
+      {
+        "executionId": "e4ca2905-e3a6-49ec-a3e4-742bb1d748ec",
+        "chatSessionId": "sess_9e4627d3-0f68-45d9-9f28-7d85bed1da32",
+        "timestamp": 1796249200806
+      }
+    ],
+    "3.9 Create `app/lib/ui/screen_metrics.dart`": [
+      {
+        "executionId": "1b6c90ff-f197-48b4-b658-91ec025482e8",
+        "chatSessionId": "sess_b0f3354e-3bf0-4cd5-b248-bdab0ea1ad7c",
+        "timestamp": 1796250003502
+      },
+      {
+        "executionId": "1b6c90ff-f197-48b4-b658-91ec025482e8",
+        "chatSessionId": "sess_b0f3354e-3bf0-4cd5-b248-bdab0ea1ad7c",
+        "timestamp": 1796250104938
+      }
+    ],
+    "3.10 Write property test for the layout switch in `app/test/screen_metrics_test.dart` (required)": [
+      {
+        "executionId": "f644e0e2-3289-45fc-ab36-b8ad7eae9429",
+        "chatSessionId": "sess_4d56b082-eb58-4b15-8b71-8ecc49efb041",
+        "timestamp": 1796250120483
+      },
+      {
+        "executionId": "f644e0e2-3289-45fc-ab36-b8ad7eae9429",
+        "chatSessionId": "sess_4d56b082-eb58-4b15-8b71-8ecc49efb041",
+        "timestamp": 1796250213210
+      }
+    ],
+    "3.11 Write property test for the key size in `app/test/screen_metrics_test.dart` (required)": [
+      {
+        "executionId": "a2b2487d-9f7f-4e43-8744-662109a1b6cc",
+        "chatSessionId": "sess_0aaa044b-5622-4d50-a10a-4b180b36315d",
+        "timestamp": 1796250424162
+      },
+      {
+        "executionId": "a2b2487d-9f7f-4e43-8744-662109a1b6cc",
+        "chatSessionId": "sess_0aaa044b-5622-4d50-a10a-4b180b36315d",
+        "timestamp": 1796250534381
+      }
+    ],
+    "3. Add the pure helpers and their property tests": [
+      {
+        "executionId": "a2b2487d-9f7f-4e43-8744-662109a1b6cc",
+        "chatSessionId": "sess_0aaa044b-5622-4d50-a10a-4b180b36315d",
+        "timestamp": 1796250534483
+      }
+    ],
+    "4. Checkpoint: foundation and helpers": [
+      {
+        "executionId": "c84c6c07-8780-44b1-906f-a9d99fa75547",
+        "chatSessionId": "sess_26be497b-a791-4c49-aaf6-1c00616430e6",
+        "timestamp": 1796250558741
+      },
+      {
+        "executionId": "c84c6c07-8780-44b1-906f-a9d99fa75547",
+        "chatSessionId": "sess_26be497b-a791-4c49-aaf6-1c00616430e6",
+        "timestamp": 1796250651191
+      }
+    ],
+    "5.1 Create `app/lib/ui/morse_shape_painter.dart`": [
+      {
+        "executionId": "f4dcf3a6-ef71-44cf-9eb9-f0eab58c56d2",
+        "chatSessionId": "sess_093b29c4-9082-4773-b761-9f0f14a1d929",
+        "timestamp": 1796250711096
+      },
+      {
+        "executionId": "f4dcf3a6-ef71-44cf-9eb9-f0eab58c56d2",
+        "chatSessionId": "sess_093b29c4-9082-4773-b761-9f0f14a1d929",
+        "timestamp": 1796250837585
+      }
+    ],
+    "5.2 Create `app/lib/ui/ghost_mark.dart`": [
+      {
+        "executionId": "530f123a-70bf-4b60-bc16-fb40f83407c6",
+        "chatSessionId": "sess_17eeb90e-0c9b-4991-ab0f-17ac8ae87eca",
+        "timestamp": 1796250950163
+      },
+      {
+        "executionId": "530f123a-70bf-4b60-bc16-fb40f83407c6",
+        "chatSessionId": "sess_17eeb90e-0c9b-4991-ab0f-17ac8ae87eca",
+        "timestamp": 1796251089530
+      }
+    ],
+    "5.3 Add the ghost-mood property to `app/test/guide_step_test.dart` (required)": [
+      {
+        "executionId": "522c2162-486b-440e-a6c6-9194df7c61e2",
+        "chatSessionId": "sess_95a06709-1f78-4440-8206-365a19b97aaf",
+        "timestamp": 1796251586290
+      },
+      {
+        "executionId": "522c2162-486b-440e-a6c6-9194df7c61e2",
+        "chatSessionId": "sess_95a06709-1f78-4440-8206-365a19b97aaf",
+        "timestamp": 1796251692265
+      }
+    ],
+    "5. Add the shape and ghost painters": [
+      {
+        "executionId": "522c2162-486b-440e-a6c6-9194df7c61e2",
+        "chatSessionId": "sess_95a06709-1f78-4440-8206-365a19b97aaf",
+        "timestamp": 1796251692356
+      }
+    ],
+    "6.1 Restyle `app/lib/ui/on_screen_key.dart`": [
+      {
+        "executionId": "84fc9123-8327-4be7-ad5a-79d3ae27f771",
+        "chatSessionId": "sess_c0359f25-aea5-42f0-9fc0-aaa003d8713a",
+        "timestamp": 1796251909252
+      },
+      {
+        "executionId": "84fc9123-8327-4be7-ad5a-79d3ae27f771",
+        "chatSessionId": "sess_c0359f25-aea5-42f0-9fc0-aaa003d8713a",
+        "timestamp": 1796252090667
+      }
+    ],
+    "6.2 Redraw `app/lib/ui/partial_display.dart` as shapes": [
+      {
+        "executionId": "84fc9123-8327-4be7-ad5a-79d3ae27f771",
+        "chatSessionId": "sess_c0359f25-aea5-42f0-9fc0-aaa003d8713a",
+        "timestamp": 1796252091502
+      },
+      {
+        "executionId": "84fc9123-8327-4be7-ad5a-79d3ae27f771",
+        "chatSessionId": "sess_c0359f25-aea5-42f0-9fc0-aaa003d8713a",
+        "timestamp": 1796252391890
+      }
+    ],
+    "6.3 Create `app/lib/ui/morse_key_area.dart`": [
+      {
+        "executionId": "84fc9123-8327-4be7-ad5a-79d3ae27f771",
+        "chatSessionId": "sess_c0359f25-aea5-42f0-9fc0-aaa003d8713a",
+        "timestamp": 1796252392434
+      },
+      {
+        "executionId": "84fc9123-8327-4be7-ad5a-79d3ae27f771",
+        "chatSessionId": "sess_c0359f25-aea5-42f0-9fc0-aaa003d8713a",
+        "timestamp": 1796252619204
+      }
+    ],
+    "6. Restyle the Morse key": [
+      {
+        "executionId": "84fc9123-8327-4be7-ad5a-79d3ae27f771",
+        "chatSessionId": "sess_c0359f25-aea5-42f0-9fc0-aaa003d8713a",
+        "timestamp": 1796252619422
+      }
+    ],
+    "6.4 Write widget and property tests for `PartialDisplay` in `app/test/partial_display_test.dart`": [
+      {
+        "executionId": "80eaf76a-f143-4a2c-a5fe-928324d07fb7",
+        "chatSessionId": "sess_15e4a3b5-e72c-4b1a-9190-1cbde74629dc",
+        "timestamp": 1796252670821
+      },
+      {
+        "executionId": "80eaf76a-f143-4a2c-a5fe-928324d07fb7",
+        "chatSessionId": "sess_15e4a3b5-e72c-4b1a-9190-1cbde74629dc",
+        "timestamp": 1796252998449
+      }
+    ],
+    "7.1 Update `app/lib/ui/sentence_display.dart`": [
+      {
+        "executionId": "3c8fc8ee-5623-471b-bed8-b09d64bd744e",
+        "chatSessionId": "sess_633dfc43-5ec7-48b7-99c2-296e5c43d718",
+        "timestamp": 1796332486777
+      },
+      {
+        "executionId": "3c8fc8ee-5623-471b-bed8-b09d64bd744e",
+        "chatSessionId": "sess_633dfc43-5ec7-48b7-99c2-296e5c43d718",
+        "timestamp": 1796332653540
+      }
+    ],
+    "7.2 Create `app/lib/ui/sentence_card.dart` with `WordCodePainter`": [
+      {
+        "executionId": "ddf53bc0-1995-417c-92a7-ea4dd7a1fff9",
+        "chatSessionId": "sess_08211a9d-1cf8-44de-a01d-48b4f4d98ace",
+        "timestamp": 1796333427020
+      },
+      {
+        "executionId": "ddf53bc0-1995-417c-92a7-ea4dd7a1fff9",
+        "chatSessionId": "sess_08211a9d-1cf8-44de-a01d-48b4f4d98ace",
+        "timestamp": 1796333642535
+      }
+    ],
+    "7.3 Write widget tests for the sentence card in `app/test/sentence_card_test.dart`": [
+      {
+        "executionId": "69d20886-0de2-4507-8ff5-c7a6d7c8b303",
+        "chatSessionId": "sess_123b17a1-c30d-4c33-bd9f-1a6b09bb3a0e",
+        "timestamp": 1796333712289
+      },
+      {
+        "executionId": "69d20886-0de2-4507-8ff5-c7a6d7c8b303",
+        "chatSessionId": "sess_123b17a1-c30d-4c33-bd9f-1a6b09bb3a0e",
+        "timestamp": 1796333954998
+      }
+    ],
+    "7.4 Restyle `app/lib/ui/target_row.dart`": [
+      {
+        "executionId": "3c61887a-7e4a-46a8-8003-191ba75ac804",
+        "chatSessionId": "sess_535303f4-5c55-4d5c-8ff4-a4a01a2ebf7c",
+        "timestamp": 1796334198966
+      },
+      {
+        "executionId": "3c61887a-7e4a-46a8-8003-191ba75ac804",
+        "chatSessionId": "sess_535303f4-5c55-4d5c-8ff4-a4a01a2ebf7c",
+        "timestamp": 1796334471255
+      }
+    ],
+    "7.5 Restyle `app/lib/ui/guide_panel.dart`": [
+      {
+        "executionId": "06e3d32c-7423-487b-b304-9b34d56cbc51",
+        "chatSessionId": "sess_8c694517-4181-465f-90fd-88c153cae41a",
+        "timestamp": 1796334499856
+      },
+      {
+        "executionId": "06e3d32c-7423-487b-b304-9b34d56cbc51",
+        "chatSessionId": "sess_8c694517-4181-465f-90fd-88c153cae41a",
+        "timestamp": 1796334661398
+      }
+    ],
+    "7. Restyle the sentence card and the guide": [
+      {
+        "executionId": "06e3d32c-7423-487b-b304-9b34d56cbc51",
+        "chatSessionId": "sess_8c694517-4181-465f-90fd-88c153cae41a",
+        "timestamp": 1796334661735
+      }
+    ],
+    "7.6 Write widget test for the ghost in `app/test/ghost_mark_test.dart`": [
+      {
+        "executionId": "b62d3e11-7ddd-49d3-8b2f-c491f290c839",
+        "chatSessionId": "sess_41fe53fa-08cb-4d4f-8011-e8f06f10e807",
+        "timestamp": 1796334957610
+      },
+      {
+        "executionId": "b62d3e11-7ddd-49d3-8b2f-c491f290c839",
+        "chatSessionId": "sess_41fe53fa-08cb-4d4f-8011-e8f06f10e807",
+        "timestamp": 1796335099131
+      }
+    ],
+    "8.1 Create `app/lib/ui/screen_header.dart`": [
+      {
+        "executionId": "77b5301d-674a-4eda-ae99-c217ce44cf32",
+        "chatSessionId": "sess_b76d18f7-b54f-440e-884f-f53dd11da670",
+        "timestamp": 1796335557707
+      },
+      {
+        "executionId": "77b5301d-674a-4eda-ae99-c217ce44cf32",
+        "chatSessionId": "sess_b76d18f7-b54f-440e-884f-f53dd11da670",
+        "timestamp": 1796335669983
+      }
+    ],
+    "8.2 Restyle `app/lib/ui/action_bar.dart`": [
+      {
+        "executionId": "7934fc30-ea98-47b3-bc34-5f8bfd896a35",
+        "chatSessionId": "sess_d1ab1c95-e42e-4198-b0a0-e187170a1429",
+        "timestamp": 1796336060715
+      },
+      {
+        "executionId": "7934fc30-ea98-47b3-bc34-5f8bfd896a35",
+        "chatSessionId": "sess_d1ab1c95-e42e-4198-b0a0-e187170a1429",
+        "timestamp": 1796336270024
+      }
+    ],
+    "8.3 Apply test change B to `app/test/action_bar_test.dart` (required)": [
+      {
+        "executionId": "b7e38a14-a59f-4ea8-87a3-7558feb51b07",
+        "chatSessionId": "sess_62f17227-b678-44b5-982c-834b248b5396",
+        "timestamp": 1796336521255
+      },
+      {
+        "executionId": "b7e38a14-a59f-4ea8-87a3-7558feb51b07",
+        "chatSessionId": "sess_62f17227-b678-44b5-982c-834b248b5396",
+        "timestamp": 1796336696463
+      }
+    ],
+    "8.4 Restyle `app/lib/ui/candidate_list.dart`": [
+      {
+        "executionId": "2f5da6b6-3862-4f73-b7e2-3bfa8e8582fb",
+        "chatSessionId": "sess_c869f522-4dc7-4e59-a046-68638457fcf9",
+        "timestamp": 1796337121291
+      },
+      {
+        "executionId": "2f5da6b6-3862-4f73-b7e2-3bfa8e8582fb",
+        "chatSessionId": "sess_c869f522-4dc7-4e59-a046-68638457fcf9",
+        "timestamp": 1796337354338
+      }
+    ],
+    "8.5 Restyle `app/lib/ui/letters_panel.dart`": [
+      {
+        "executionId": "1fbddd27-93b3-4aee-bb58-9adf02920f42",
+        "chatSessionId": "sess_d64fd87c-4122-4419-bec8-19742bdcf1e4",
+        "timestamp": 1796337595543
+      },
+      {
+        "executionId": "1fbddd27-93b3-4aee-bb58-9adf02920f42",
+        "chatSessionId": "sess_d64fd87c-4122-4419-bec8-19742bdcf1e4",
+        "timestamp": 1796338945915
+      }
+    ],
+    "8.6 Apply test change E to `app/test/letters_panel_test.dart` (required)": [
+      {
+        "executionId": "8e3e6af1-e970-4386-844b-5ca7b61f1fe7",
+        "chatSessionId": "sess_0488ebe9-fccf-42b8-8bb3-ca1a554dfdc5",
+        "timestamp": 1796339024804
+      },
+      {
+        "executionId": "8e3e6af1-e970-4386-844b-5ca7b61f1fe7",
+        "chatSessionId": "sess_0488ebe9-fccf-42b8-8bb3-ca1a554dfdc5",
+        "timestamp": 1796339202806
+      }
+    ],
+    "8.7 Restyle the messages and the Fallback_View": [
+      {
+        "executionId": "649dd71e-f1b9-4b3b-99b3-6fbd6b4cafe7",
+        "chatSessionId": "sess_c17ca663-d2d9-4947-addc-88847ea71fdd",
+        "timestamp": 1796339445473
+      },
+      {
+        "executionId": "649dd71e-f1b9-4b3b-99b3-6fbd6b4cafe7",
+        "chatSessionId": "sess_c17ca663-d2d9-4947-addc-88847ea71fdd",
+        "timestamp": 1796339672563
+      }
+    ],
+    "8. Restyle the header, Action_Bar, Candidates, Letters_Panel and messages": [
+      {
+        "executionId": "649dd71e-f1b9-4b3b-99b3-6fbd6b4cafe7",
+        "chatSessionId": "sess_c17ca663-d2d9-4947-addc-88847ea71fdd",
+        "timestamp": 1796339672716
+      }
+    ],
+    "9.1 Rebuild `app/lib/ui/key_screen.dart` with the responsive layout": [
+      {
+        "executionId": "2dfc9c8e-5337-4cac-bd2d-20917ff61940",
+        "chatSessionId": "sess_81b32e23-f577-4e3e-bc8d-3f7d0c954ddc",
+        "timestamp": 1796339785333
+      },
+      {
+        "executionId": "2dfc9c8e-5337-4cac-bd2d-20917ff61940",
+        "chatSessionId": "sess_81b32e23-f577-4e3e-bc8d-3f7d0c954ddc",
+        "timestamp": 1796341056335
+      }
+    ],
+    "9.2 Remove the temporary palette aliases and the old button style": [
+      {
+        "executionId": "3645258b-dcee-47e4-9715-842d6f5ff7a0",
+        "chatSessionId": "sess_88da1ed8-ba4d-44cd-95da-d0b2b32ccd4f",
+        "timestamp": 1796341182093
+      },
+      {
+        "executionId": "3645258b-dcee-47e4-9715-842d6f5ff7a0",
+        "chatSessionId": "sess_88da1ed8-ba4d-44cd-95da-d0b2b32ccd4f",
+        "timestamp": 1796341343567
+      }
+    ],
+    "9.3 Apply test change D to `app/test/key_screen_test.dart` (required)": [
+      {
+        "executionId": "b5c47cfc-65f7-40f1-8958-ffec25138229",
+        "chatSessionId": "sess_ec7faf12-b2b5-449c-aed9-3606b7180236",
+        "timestamp": 1796341466803
+      },
+      {
+        "executionId": "b5c47cfc-65f7-40f1-8958-ffec25138229",
+        "chatSessionId": "sess_ec7faf12-b2b5-449c-aed9-3606b7180236",
+        "timestamp": 1796341618622
+      }
+    ],
+    "9.4 Write the layout arrangement tests in `app/test/layout_test.dart` (required)": [
+      {
+        "executionId": "a6842a68-26a2-4eb2-833c-8df7b0006e86",
+        "chatSessionId": "sess_e4722f0e-4116-4e39-bb2d-7485419c68be",
+        "timestamp": 1796341760941
+      },
+      {
+        "executionId": "a6842a68-26a2-4eb2-833c-8df7b0006e86",
+        "chatSessionId": "sess_e4722f0e-4116-4e39-bb2d-7485419c68be",
+        "timestamp": 1796342143164
+      }
+    ],
+    "9.5 Write the no-overflow tests in `app/test/layout_test.dart` (required)": [
+      {
+        "executionId": "a9c12337-4547-4a8f-8954-c4dd09dfd355",
+        "chatSessionId": "sess_96500a16-1879-4a9a-add9-4daa9ffee008",
+        "timestamp": 1796342251475
+      },
+      {
+        "executionId": "a9c12337-4547-4a8f-8954-c4dd09dfd355",
+        "chatSessionId": "sess_96500a16-1879-4a9a-add9-4daa9ffee008",
+        "timestamp": 1796342613692
+      }
+    ],
+    "9.6 Write source-rule tests in `app/test/look_source_rules_test.dart` (required)": [
+      {
+        "executionId": "4b530054-d2c7-4f31-9fe5-b05b9ccdb732",
+        "chatSessionId": "sess_b1114ace-e1e4-4eda-bbd0-22d88929bd09",
+        "timestamp": 1796342637023
+      },
+      {
+        "executionId": "4b530054-d2c7-4f31-9fe5-b05b9ccdb732",
+        "chatSessionId": "sess_b1114ace-e1e4-4eda-bbd0-22d88929bd09",
+        "timestamp": 1796342793632
+      }
+    ],
+    "9.7 Write unit tests for painter stillness in `app/test/painter_repaint_test.dart` (required)": [
+      {
+        "executionId": "f15b1738-4a40-4e99-8137-2cedac969ab2",
+        "chatSessionId": "sess_1878131c-4520-47f6-825a-1fbcc12db074",
+        "timestamp": 1796342820240
+      },
+      {
+        "executionId": "f15b1738-4a40-4e99-8137-2cedac969ab2",
+        "chatSessionId": "sess_1878131c-4520-47f6-825a-1fbcc12db074",
+        "timestamp": 1796343079795
+      }
+    ],
+    "9.8 Write the contrast audit widget test in `app/test/contrast_audit_test.dart`": [
+      {
+        "executionId": "09ec3286-bdc0-4652-8e39-838c3310f69c",
+        "chatSessionId": "sess_6696f12d-e05f-46d9-abb2-05fb5efd8602",
+        "timestamp": 1796343446243
+      },
+      {
+        "executionId": "09ec3286-bdc0-4652-8e39-838c3310f69c",
+        "chatSessionId": "sess_6696f12d-e05f-46d9-abb2-05fb5efd8602",
+        "timestamp": 1796343792202
+      }
+    ],
+    "9.9 Write the glow clearance widget test in `app/test/glow_test.dart`": [
+      {
+        "executionId": "71a660de-4c32-4581-8109-8c40266dff1e",
+        "chatSessionId": "sess_5bc79f78-e9a3-4f28-bab5-b139468d9640",
+        "timestamp": 1796343831517
+      },
+      {
+        "executionId": "8926aa15-dbbd-40a5-ad9a-01f849876eb4",
+        "chatSessionId": "sess_5bc79f78-e9a3-4f28-bab5-b139468d9640",
+        "timestamp": 1796344960779
+      }
+    ],
+    "9.10 Write focus ring widget tests in `app/test/focus_ring_test.dart`": [
+      {
+        "executionId": "ca714462-fdbb-4c51-bac8-7718834f3bc8",
+        "chatSessionId": "sess_117677d9-aaff-44e3-a99a-48f9dd168e73",
+        "timestamp": 1796345278574
+      },
+      {
+        "executionId": "ca714462-fdbb-4c51-bac8-7718834f3bc8",
+        "chatSessionId": "sess_117677d9-aaff-44e3-a99a-48f9dd168e73",
+        "timestamp": 1796345790090
+      }
+    ],
+    "9.11 Record the test changes in `.kiro/evidence/LOG.md`": [
+      {
+        "executionId": "f2676ac0-29e8-4ae3-b12a-e0c22001ee4e",
+        "chatSessionId": "sess_5df1c7a1-546b-4ee2-88da-ed1b867d7cad",
+        "timestamp": 1796345845948
+      },
+      {
+        "executionId": "f2676ac0-29e8-4ae3-b12a-e0c22001ee4e",
+        "chatSessionId": "sess_5df1c7a1-546b-4ee2-88da-ed1b867d7cad",
+        "timestamp": 1796346347265
+      }
+    ],
+    "9. Wire the responsive Key_Screen and add the screen-level tests": [
+      {
+        "executionId": "f2676ac0-29e8-4ae3-b12a-e0c22001ee4e",
+        "chatSessionId": "sess_5df1c7a1-546b-4ee2-88da-ed1b867d7cad",
+        "timestamp": 1796346347356
+      }
+    ],
+    "10. Final checkpoint: full suite and scope": [
+      {
+        "executionId": "4831c25c-aaf4-43a5-b438-2c88b3022dad",
+        "chatSessionId": "sess_f56ed306-15f1-4c45-8c86-269f52aa9475",
+        "timestamp": 1796346439635
+      },
+      {
+        "executionId": "4831c25c-aaf4-43a5-b438-2c88b3022dad",
+        "chatSessionId": "sess_f56ed306-15f1-4c45-8c86-269f52aa9475",
+        "timestamp": 1796346594471
+      }
+    ]
+  }
+}

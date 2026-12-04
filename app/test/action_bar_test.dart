@@ -20,8 +20,6 @@ Future<List<int>> _pumpBar(WidgetTester tester, {required bool enabled}) async {
           onClear: () {},
           onExpand: () => calls[0]++,
           expandEnabled: enabled,
-          onGuide: () {},
-          onLetters: () {},
         ),
       ),
     ),
@@ -46,16 +44,26 @@ double _opacity(WidgetTester tester, String label) => tester
     .fold(1.0, (product, o) => product * o.opacity);
 
 /// The Action_Bar labels other than Expand. REQ-DISABLED-3.
-const _otherLabels = ['Speak', 'Undo', 'Clear', 'Guide', 'Letters'];
+const _otherLabels = ['Speak', 'Undo', 'Clear'];
+
+/// The background and text colours of each label in [_otherLabels].
+/// REQ-LOOK-12, REQ-LOOKAMEND-8.
+const _expectedColours = {
+  'Speak': (SounderColors.ghostLight, SounderColors.onGhostLight),
+  'Undo': (SounderColors.panel, SounderColors.text),
+  'Clear': (SounderColors.panel, SounderColors.text),
+};
 
 void main() {
-  testWidgets('REQ-TOKENS-4: Expand is the button after Clear', (tester) async {
+  testWidgets('REQ-TOKENS-4, REQ-LOOK-12: Expand is the button after Speak', (
+    tester,
+  ) async {
     await _pumpBar(tester, enabled: true);
     final labels = tester
         .widgetList<FilledButton>(find.byType(FilledButton))
         .map((b) => ((b.child! as Text).data))
         .toList();
-    expect(labels, ['Speak', 'Undo', 'Clear', 'Expand', 'Guide', 'Letters']);
+    expect(labels, ['Speak', 'Expand', 'Undo', 'Clear']);
     final size = tester.getSize(_button('Expand'));
     expect(size.width, greaterThanOrEqualTo(64));
     expect(size.height, greaterThanOrEqualTo(64));
@@ -97,10 +105,7 @@ void main() {
       // Expand; every other button keeps the shared colours at full opacity.
       for (final label in _otherLabels) {
         expect(_opacity(tester, label), 1.0, reason: label);
-        expect(_colours(tester, label), (
-          SounderColors.released,
-          SounderColors.text,
-        ), reason: label);
+        expect(_colours(tester, label), _expectedColours[label], reason: label);
       }
     },
   );

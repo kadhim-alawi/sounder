@@ -64,6 +64,18 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Bundled fonts and their licences (visual-identity REQ-FONT-1).
+  assets:
+    - assets/fonts/fraunces/OFL.txt
+    - assets/fonts/inter/OFL.txt
+  fonts:
+    - family: Fraunces
+      fonts:
+        - asset: assets/fonts/fraunces/Fraunces-Variable.ttf
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/inter/Inter-Variable.ttf
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

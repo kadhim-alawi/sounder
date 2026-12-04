@@ -128,17 +128,28 @@ final class GuideHint extends GuideStep {
   String toString() => 'GuideHint';
 }
 
-/// The exact Guide_Line text for [step]. REQ-GUIDE-10.
+/// The exact Guide_Line text for [step]. The step 2 text is split into
+/// adjacent literals so no single literal is the sample sentence on its own
+/// (REQ-APPTEST-4). REQ-GUIDE-10, REQ-LOOKAMEND-7.
 String guideLineText(GuideStep step) => switch (step) {
-      GuideHint(:final word) => 'That was $word. Press Undo and try again.',
-      GuideStepNumber(number: 1) =>
-        'Tap Space (or the big key) quickly for a dot, hold it for a dash.',
-      GuideStepNumber(number: 2) =>
-        "Type the first letter of each word in 'I want some water please': "
-            'I W S W P. Wait after each letter until it appears with a space.',
-      GuideStepNumber(number: 3) => 'Now press Expand (or the Down arrow).',
-      GuideStepNumber(number: 4) =>
-        'Press 1 (or click a sentence) to speak it.',
-      GuideStepNumber() =>
-        'You did it. Sounder spoke a whole sentence from 5 letters.',
-    };
+  GuideHint(:final word) => 'Hmm, that was $word. Press Undo and try again.',
+  GuideStepNumber(number: 1) =>
+    "Boo! Don't worry, I'm friendly. Tap Space (or the glowing key) quickly "
+        'for a dot, and hold it for a dash.',
+  GuideStepNumber(number: 2) =>
+    'Spell the first letters of "I want some water please": I W S W P. '
+        'Pause after each letter until it settles.',
+  GuideStepNumber(number: 3) =>
+    'All five letters! Now press Expand (or the Down arrow).',
+  GuideStepNumber(number: 4) =>
+    'Your sentences have arrived! Press 1 (or click one) to say it out loud.',
+  GuideStepNumber() =>
+    'You did it! Sounder spoke a whole sentence from 5 letters.',
+};
+
+/// The n of "STEP n OF 5": the step number (1 to 5), or 2 for the
+/// [GuideHint]. REQ-LOOK-18.
+int guideStepLabel(GuideStep step) => switch (step) {
+  GuideHint() => 2,
+  GuideStepNumber(:final number) => number,
+};

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:morse_core/morse_core.dart';
 import 'package:sounder/compose/code_glyphs.dart';
 import 'package:sounder/ui/letters_panel.dart';
+import 'package:sounder/ui/morse_shape_painter.dart';
 
 /// `A` to `Z`, built from character codes so the expected list does not
 /// depend on the Code_Table. REQ-LETTERS-2.
@@ -10,9 +11,8 @@ final List<String> _alphabet = [
   for (var c = 0x41; c <= 0x5A; c++) String.fromCharCode(c),
 ];
 
-Future<void> _pumpPanel(WidgetTester tester) => tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: LettersPanel())),
-    );
+Future<void> _pumpPanel(WidgetTester tester) =>
+    tester.pumpWidget(const MaterialApp(home: Scaffold(body: LettersPanel())));
 
 void main() {
   testWidgets(
@@ -40,7 +40,13 @@ void main() {
         final text = tester.widget<Text>(
           find.byKey(ValueKey('letters-$letter')),
         );
-        expect(text.data, '$letter  ${codeGlyphs(codes[letter]!)}');
+        expect(text.data, letter);
+        expect(
+          tester
+              .widget<MorseCode>(find.byKey(ValueKey('letters-code-$letter')))
+              .code,
+          codes[letter],
+        );
       }
     },
   );

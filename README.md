@@ -76,6 +76,7 @@ flowchart LR
 - **Nothing stored by Sounder.** The Worker writes no tokens, candidates, request bodies or IP addresses to any storage, cache or binding (REQ-LOG-1). The one exception is the rate limiter, which is keyed by the client IP (REQ-EXPAND-6). The notice wording says "Sounder stores nothing" because Sounder can promise what Sounder does, not what Cloudflare does ([shorthand-expansion requirements](.kiro/specs/shorthand-expansion/requirements.md), S5).
 - **No content in logs.** Each `/expand` log line holds only the status, latency in ms, token count, candidate count and which model answered (`primary`, `backup` or `none`). It never holds a token, candidate, request body, model reply, header value or IP address (REQ-LOG-2, REQ-LOG-3, REQ-BACKUP-12; [`worker/src/log.ts`](worker/src/log.ts)).
 - **On the device.** Whether you accepted the notice and whether you closed the guide are kept in browser storage. There are no accounts.
+- The Flutter web engine (CanvasKit) is loaded from Google's CDN when the page opens; Sounder's own fonts are bundled and no font is loaded from Google.
 
 ## Measured results
 

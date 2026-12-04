@@ -162,7 +162,7 @@ Conventions for every task:
   - Ask the user if questions arise
   - _Requirements: 2.16, 2.17, 3.7, 3.8, 3.9, 3.10 (REQ-BACKUP-16, REQ-BACKUP-17)_
 
-- [~] 6. Record Run 3 in `eval/expansion_latency.md` after deploy
+- [ ] 6. Record Run 3 in `eval/expansion_latency.md` after deploy
   - This task waits for the user. After the fix is deployed, the user runs `eval/expansion_latency.js` on the hosted site at a busy hour, about 18:00 Asia/Riyadh, and gives the agent the output
   - The agent sends no requests to the hosted site or to Workers AI, and records only the numbers the user provides
   - Add `## Run 3` with the same subsections as Run 2 (Method, Raw results, Medians, Observations, Limits). Recompute the all-requests and 200-only medians plus one frame from the raw numbers, and compare them with runs 1 and 2

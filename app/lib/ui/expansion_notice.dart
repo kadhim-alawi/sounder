@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'sounder_button_style.dart';
 import 'sounder_colors.dart';
+import 'sounder_type.dart';
 
 /// The exact Expansion_Notice text. It promises only what Sounder does
 /// (requirements S5). REQ-NOTICE-1.
@@ -10,10 +11,12 @@ const String expansionNoticeText =
     'sentences. Sounder stores nothing.';
 
 /// The one-time Expansion_Notice: an inline panel (no route, no modal
-/// barrier) with [expansionNoticeText] at 24 px and `Send` and `Cancel`
-/// buttons. It never closes by itself; only [onSend] and [onCancel] (or the
-/// Key_Screen's ArrowDown and Escape handling, E18) close it.
-/// REQ-NOTICE-1, REQ-NOTICE-2, REQ-NOTICE-3, REQ-A11Y-2, REQ-KEY-12.
+/// barrier) with [expansionNoticeText] in Inter 400 at 24 px, Text on
+/// Night, and `Send` and `Cancel` buttons in the secondary style. It never
+/// closes by itself; only [onSend] and [onCancel] (or the Key_Screen's
+/// ArrowDown and Escape handling, E18) close it.
+/// REQ-NOTICE-1, REQ-NOTICE-2, REQ-NOTICE-3, REQ-A11Y-2, REQ-KEY-12,
+/// REQ-LOOK-13, REQ-LOOK-24.
 class ExpansionNotice extends StatelessWidget {
   /// Creates the Expansion_Notice. REQ-NOTICE-1.
   const ExpansionNotice({
@@ -30,15 +33,15 @@ class ExpansionNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = sounderButtonStyle();
+    final style = sounderSecondaryStyle();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text(
+        Text(
           expansionNoticeText,
           softWrap: true,
-          style: TextStyle(color: SounderColors.text, fontSize: 24),
+          style: SounderType.body(24, FontWeight.w400, SounderColors.text),
         ),
         const SizedBox(height: 16),
         Wrap(

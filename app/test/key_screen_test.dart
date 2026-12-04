@@ -127,17 +127,11 @@ final class KeyScreenHarness {
   }
 
   /// The text the Key_Screen's Partial_Sequence display currently shows.
-  String get partialText {
-    final text = tester.widget<Text>(
-      find.descendant(
-        of: find.byType(PartialDisplay),
-        matching: find.byType(Text),
-      ),
-    );
-    return text.data ?? '';
-  }
+  String get partialText => partialGlyphs(
+    tester.widget<PartialDisplay>(find.byType(PartialDisplay)).partialSequence,
+  );
 
-  /// The label text on the On_Screen_Key: "Pressed" or "Released".
+  /// The caption on the On_Screen_Key: OnScreenKey.pressedCaption or releasedCaption.
   String get keyLabel {
     final text = tester.widget<Text>(
       find.descendant(
@@ -429,7 +423,7 @@ void remainingKeyScreenTests() {
       expect(h.keyLabel, 'Pressed');
       await h.spaceUp(h.clock.now + 10000);
       await tester.pump(const Duration(microseconds: frameStep));
-      expect(h.keyLabel, 'Released');
+      expect(h.keyLabel, OnScreenKey.releasedCaption);
 
       // Enter held: one Speak_Action for the key-down, none for repeats.
       await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
@@ -489,7 +483,7 @@ void remainingKeyScreenTests() {
       h.clock.now = t + 100000;
       await gesture.up();
       await tester.pump(const Duration(microseconds: frameStep));
-      expect(h.keyLabel, 'Released');
+      expect(h.keyLabel, OnScreenKey.releasedCaption);
 
       await h.frameTo(t + 900000);
       expect(h.sentenceText, 'E');
@@ -510,7 +504,7 @@ void remainingKeyScreenTests() {
     h.clock.now = t + 100000;
     await gesture.cancel();
     await tester.pump(const Duration(microseconds: frameStep));
-    expect(h.keyLabel, 'Released');
+    expect(h.keyLabel, OnScreenKey.releasedCaption);
   });
 
   testWidgets(
@@ -536,13 +530,13 @@ void remainingKeyScreenTests() {
       h.clock.now = t + 100000;
       await gesture.up();
       await tester.pump(const Duration(microseconds: frameStep));
-      expect(h.keyLabel, 'Released');
+      expect(h.keyLabel, OnScreenKey.releasedCaption);
 
       // The Space release is now a second release and is discarded.
       await h.spaceUp(t + 150000);
       await tester.pump(const Duration(microseconds: frameStep));
       expect(tester.takeException(), isNull);
-      expect(h.keyLabel, 'Released');
+      expect(h.keyLabel, OnScreenKey.releasedCaption);
 
       await h.frameTo(t + 900000);
       expect(h.sentenceText, 'E', reason: 'one 100 ms press, one dit');
@@ -582,16 +576,8 @@ void remainingKeyScreenTests() {
         expect(text.overflow, isNull);
         expect(text.style!.fontSize, greaterThanOrEqualTo(32));
         expect(
-          tester
-              .widget<Text>(
-                find.descendant(
-                  of: find.byType(PartialDisplay),
-                  matching: find.byType(Text),
-                ),
-              )
-              .style!
-              .fontSize,
-          greaterThanOrEqualTo(32),
+          tester.widget<PartialDisplay>(find.byType(PartialDisplay)).unit,
+          greaterThanOrEqualTo(20),
         );
 
         final paragraph = tester.renderObject<RenderParagraph>(
@@ -680,6 +666,7 @@ void remainingKeyScreenTests() {
     'REQ-SPEAK-2: an empty Speak_Text makes no speech call and shows no '
     'Fallback_View',
     (tester) async {
+      setViewport(tester, 800);
       final h = await pumpKeyScreen(
         tester,
         startUs: t,
@@ -749,6 +736,7 @@ void remainingKeyScreenTests() {
     'REQ-COMPOSE-3, REQ-COMPOSE-4: the Undo and Clear buttons change only '
     'the Sentence and leave the Partial_Sequence',
     (tester) async {
+      setViewport(tester, 800);
       final h = await pumpKeyScreen(tester, startUs: t);
       var at = await h.keyLetter(t, '.');
       at = await h.keyLetter(at, '-');
@@ -835,7 +823,7 @@ void remainingKeyScreenTests() {
         return ((box.decoration as BoxDecoration).border! as Border).top.width;
       }
 
-      expect(h.keyLabel, 'Released');
+      expect(h.keyLabel, OnScreenKey.releasedCaption);
       final releasedBorder = borderWidth();
       await h.spaceDown(t);
       await tester.pump(const Duration(microseconds: frameStep));
@@ -847,7 +835,7 @@ void remainingKeyScreenTests() {
       );
       await h.spaceUp(t + 100000);
       await h.frameTo(t + 900000);
-      expect(h.keyLabel, 'Released');
+      expect(h.keyLabel, OnScreenKey.releasedCaption);
 
       // Sentence with text; Partial_Sequence shown as a glyph.
       expect(
@@ -858,7 +846,7 @@ void remainingKeyScreenTests() {
       expect(h.partialText, '\u00B7');
       expect(
         tester.getSemantics(partial),
-        isSemantics(label: 'Current letter', value: '\u00B7'),
+        isSemantics(label: 'Current letter', value: 'dot'),
       );
 
       // Speech_Failure: notice text and the Close control.
